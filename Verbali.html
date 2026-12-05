@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbali Riunioni HSE</title>
+<style>
+:root{--ink:#1f2937;--muted:#6b7280;--line:#cbd5e1;--accent:#0f5fa8;--danger:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);font-size:14px;min-height:100vh;
+  background:linear-gradient(160deg,#0b3c78 0%,#1565c0 45%,#42a5f5 100%) fixed;display:flex;flex-direction:column}
+h1{font-size:18px;margin:0;color:#fff}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.topbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:rgba(6,30,66,.88);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
+.home{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);display:grid;place-items:center;padding:0}
+.home:hover{background:rgba(255,255,255,.25)}
+.home svg{width:22px;height:22px;fill:#fff}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--muted)}
+.topbar .badge{color:#cfe3ff;border-color:rgba(255,255,255,.35)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tab{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;padding:6px 12px;border-radius:8px}
+.tab.on{background:#fff;color:#0b3c78;border-color:#fff}
+main{flex:1}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:16px;padding:16px;align-items:start}
+.app.single{grid-template-columns:1fr;max-width:1150px;margin:0 auto}
+@media (max-width:1000px){.app{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 4px 14px rgba(0,30,80,.18)}
+.panel h2{font-size:13px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.panel + .panel{margin-top:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff}
+textarea{resize:vertical;min-height:56px}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.btn{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:8px;display:inline-block}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;font-size:13px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.sm{padding:2px 8px;font-size:11px}
+.grp{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 5px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.item{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px}
+.item .tools{display:flex;gap:4px;margin-top:6px}
+.checks{display:flex;gap:16px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.checks label{margin:0;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink)}
+table.list{width:100%;border-collapse:collapse}
+table.list td,table.list th{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.sticky-actions{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap}
+.preview-wrap{overflow:auto}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center}
+.credit{text-align:center;color:rgba(255,255,255,.8);font-size:12px;padding:14px}
+.rev{background:#f0f7ff;border:1px solid #bcd7f5;border-radius:8px;padding:10px;margin-top:10px}
+#printArea{display:none}
+
+/* ===== FOGLIO ===== */
+.paper{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;padding:10mm 12mm;font-family:Calibri,Carlito,Arial,sans-serif;font-size:9.5pt;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+.paper .hdr{color:#8a8a8a;font-size:13pt;border-bottom:1px solid #e0c200;padding-bottom:4px;margin-bottom:8px;min-height:6px}
+.paper .ftr{border-top:1px solid #e0c200;margin-top:10px;padding-top:4px;font-size:7.5pt;color:#444}
+.paper .ftr small{color:#888;display:block}
+.paper .data{margin:6px 0 8px 8mm;font-weight:bold}
+.paper table{border-collapse:collapse;width:100%}
+.paper td,.paper th{border:1px solid #000;padding:2px 5px;vertical-align:top;font-weight:normal}
+.paper th{font-weight:bold;text-align:center}
+.paper .small{font-size:8pt}
+.paper .box{display:inline-block;width:11px;height:11px;border:1px solid #000;margin-right:5px;text-align:center;line-height:10px;font-size:10px;vertical-align:-1px}
+.paper .odg{padding:3px 5px}
+.paper .odg p{margin:3px 0}
+.paper .part td{height:6.4mm}
+.paper .gap{height:5px;padding:0}
+.paper tr{break-inside:avoid}
+.paper .tight td,.paper .tight th{padding:3px 5px}
+.paper table.wrap,.paper table.wrap>thead>tr>td,.paper table.wrap>tbody>tr>td,.paper table.wrap>tfoot>tr>td{border:0;padding:0}
+.paper table.wrap>tfoot>tr>td{padding-top:6px}
+.paper ul{margin:2px 0 2px 16px;padding:0}
+.paper .argtab tr{break-inside:auto}
+.paper .argtab td.nl{border-top:0;border-bottom:0;padding-bottom:8px}
+.paper .argtab tr:last-child td.nl{border-bottom:1px solid #000}
+
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff!important;display:block}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  #printArea .paper{box-shadow:none;margin:0;width:auto;min-height:0;padding:0}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="home" id="btnHome" title="Torna all'app" aria-label="Torna all'app"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3L12 3z"/></svg></button>
+  <h1>Verbali Riunioni HSE</h1>
+  <span class="badge" id="statoSalv">pronto</span>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="verbale">Verbale</button>
+    <button class="tab" data-tab="piano">Piano annuale</button>
+    <button class="tab" data-tab="catalogo">Argomenti</button>
+    <button class="tab" data-tab="archivio">Archivio</button>
+    <button class="tab" data-tab="impost">Impostazioni</button>
+  </div>
+</div>
+
+<main>
+<!-- ===== TAB VERBALE ===== -->
+<div id="tab-verbale" class="app">
+  <div id="editor">
+    <div class="panel">
+      <h2>Tipo di documento</h2>
+      <div class="grp" style="margin-top:0">Ordinarie</div>
+      <div class="chips" id="tipoOrd"></div>
+      <div class="grp">Straordinarie</div>
+      <div class="chips" id="tipoStr"></div>
+      <div id="pianoBox" style="display:none">
+        <div class="row">
+          <div><label>Mese del piano</label><select id="selMese"></select></div>
+          <div><label>Anno</label><input type="number" id="selAnno" min="2020" max="2100"></div>
+        </div>
+        <button class="btn primary" style="margin-top:8px;width:100%" id="btnDaPiano">Carica dal piano annuale</button>
+        <div class="hint" id="hintPiano"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Intestazione</h2>
+      <div class="row">
+        <div><label>Data</label><input type="date" data-k="data"></div>
+        <div><label id="lblNumero">Riunione n.</label><input type="text" data-k="numero"></div>
+      </div>
+      <label>Posto di lavoro / cantiere</label>
+      <input type="text" data-k="cantiere">
+      <div class="checks" data-for="ese">
+        <span class="hint" style="margin:0">Livello:</span>
+        <label><input type="radio" name="liv" value="1" data-radio="livello"> Livello 1</label>
+        <label><input type="radio" name="liv" value="2" data-radio="livello"> Livello 2</label>
+      </div>
+      <div class="checks">
+        <label><input type="radio" name="ord" value="0" data-radio="straord"> Ordinaria</label>
+        <label><input type="radio" name="ord" value="1" data-radio="straord"> Straordinaria</label>
+      </div>
+      <div class="checks">
+        <span class="hint" style="margin:0">Stabilimento a rischio di incidente rilevante (D.Lgs. 105/15):</span>
+        <label><input type="radio" name="inc" value="SI" data-radio="incidente"> SI</label>
+        <label><input type="radio" name="inc" value="NO" data-radio="incidente"> NO</label>
+      </div>
+    </div>
+
+    <div class="panel" data-for="riu">
+      <h2>Argomenti da trattare</h2>
+      <div class="hint" style="margin-top:0">Seleziona gli argomenti: la pagina prepara ordine del giorno e testo.</div>
+      <div class="chips" id="temiChips" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="temaLibero" placeholder="Altro argomento…">
+        <button class="btn sm" id="temaAdd" style="flex:0 0 auto">Aggiungi</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn primary" id="btnGenera">Genera testo</button>
+        <button class="btn" id="btnPrompt" title="Copia un prompt da incollare in Copilot o Claude">Copia prompt per Copilot</button>
+      </div>
+      <div class="hint">Il testo generato è una bozza: controllalo e adattalo.</div>
+    </div>
+
+    <div class="panel" data-for="riu">
+      <h2>Ordine del giorno</h2>
+      <div id="odgList"></div>
+      <button class="btn sm" id="odgAdd" style="margin-top:8px">+ Punto</button>
+      <label>Ditte presenti (facoltativo, una per riga)</label>
+      <textarea data-k="ditte" rows="2"></textarea>
+    </div>
+
+    <div class="panel" data-for="riu">
+      <h2>Testo degli argomenti</h2>
+      <div id="argList"></div>
+      <button class="btn sm" id="argAdd" style="margin-top:8px">+ Riga</button>
+      <label>Azioni emerse nelle riunioni precedenti</label>
+      <textarea data-k="azioniPrec" rows="2"></textarea>
+      <label>Stato avanzamento</label>
+      <textarea data-k="stato" rows="2"></textarea>
+    </div>
+
+    <div class="panel" data-for="ese">
+      <h2>Esercitazione</h2>
+      <label>Scopo dell'esercitazione (uno per riga)</label>
+      <textarea data-k="scopo" rows="4"></textarea>
+      <label>Scenari (dal catalogo)</label>
+      <div class="chips" id="scenChips"></div>
+      <label>Scenario ipotizzato</label>
+      <textarea data-k="scenarioTxt" rows="3"></textarea>
+      <div class="row">
+        <div><label>Ora inizio</label><input type="time" data-k="oraInizio"></div>
+        <div><label>Ora fine</label><input type="time" data-k="oraFine"></div>
+      </div>
+      <button class="btn sm" id="btnFasi" style="margin-top:10px">Genera descrizione delle fasi</button>
+      <label>Descrizione delle fasi</label>
+      <textarea data-k="descrizione" rows="9"></textarea>
+      <label>Data e tempo dell'ultima esercitazione per lo stesso scenario</label>
+      <input type="text" data-k="ultima">
+      <label>Eventuali problematiche emerse</label>
+      <textarea data-k="problemi" rows="2"></textarea>
+      <label>Eventuali punti di miglioramento</label>
+      <textarea data-k="miglioramenti" rows="2"></textarea>
+      <label>Analisi e valutazione performances</label>
+      <textarea data-k="analisi" rows="3"></textarea>
+      <label>Conclusioni</label>
+      <textarea data-k="conclusioni" rows="3"></textarea>
+    </div>
+
+    <div class="panel">
+      <h2>Partecipanti, note e firme</h2>
+      <div class="row">
+        <div><label>Righe vuote nella tabella partecipanti</label><input type="number" min="3" max="60" data-k="righe"></div>
+      </div>
+      <label>Note</label>
+      <textarea data-k="note" rows="2"></textarea>
+      <div data-for="riu">
+        <div class="row">
+          <div><label>Ora inizio</label><input type="time" data-k="oraInizio"></div>
+          <div><label>Ora fine</label><input type="time" data-k="oraFine"></div>
+        </div>
+        <div class="checks"><label><input type="checkbox" data-k="mostraDurata"> Mostra la durata in minuti</label></div>
+      </div>
+      <div class="row">
+        <div><label>Testo redatto da</label><input type="text" data-k="redatto"></div>
+        <div><label>Verbale emesso da</label><input type="text" data-k="emesso"></div>
+      </div>
+      <label>Per conoscenza (una voce per riga)</label>
+      <textarea data-k="conoscenza" rows="3"></textarea>
+    </div>
+
+    <div class="panel sticky-actions">
+      <button class="btn primary" id="btnStampa">Stampa / PDF</button>
+      <button class="btn" id="btnSalva">Salva in archivio</button>
+      <button class="btn" id="btnNuovo">Nuovo</button>
+    </div>
+  </div>
+
+  <div class="preview-col">
+    <div class="panel">
+      <h2>Anteprima (A4)</h2>
+      <div class="preview-wrap"><div class="paper" id="paper"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB PIANO ===== -->
+<div id="tab-piano" class="app single" style="display:none">
+  <div>
+    <div class="panel">
+      <h2>Piano riunioni-esercitazioni <span id="pianoAnnoLbl"></span></h2>
+      <div class="drop">
+        <div><b>Carica il piano dell'anno</b> (PDF o Word .docx)</div>
+        <div class="hint">La pagina legge il file, riconosce mesi, argomenti ed esercitazioni e ti mostra cosa ha trovato prima di applicarlo.</div>
+        <label class="btn primary" style="margin:10px 0 0;color:#fff">Scegli file<input type="file" id="pianoUp" accept=".pdf,.docx" hidden></label>
+        <div class="hint" id="upStato"></div>
+      </div>
+      <div id="pianoRev"></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="max-width:260px"><div><label>Anno del piano</label><input type="number" id="pianoAnno"></div></div>
+      <div style="overflow:auto">
+      <table class="list" style="margin-top:10px;min-width:760px">
+        <thead><tr><th style="width:95px">Mese</th><th style="width:150px">N° argomenti</th><th>Argomenti</th><th style="width:170px">Esercitazione</th><th style="width:230px">Riunioni salvate</th></tr></thead>
+        <tbody id="pianoBody"></tbody>
+      </table></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="pianoExp">Esporta piano (JSON)</button>
+        <label class="btn" style="margin:0;color:var(--ink)">Importa piano (JSON)<input type="file" id="pianoFile" accept=".json" hidden></label>
+        <button class="btn danger" id="pianoReset">Svuota piano</button>
+      </div>
+      <div class="hint">Le celle del piano si possono correggere a mano se il file non è stato letto perfettamente.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB CATALOGO ===== -->
+<div id="tab-catalogo" class="app single" style="display:none">
+  <div>
+    <div class="panel">
+      <h2>Argomenti del piano</h2>
+      <p class="hint" style="margin-top:0">Numero e titolo dell'argomento come nel piano. Con i pulsanti scegli i testi automatici che la pagina usa per scrivere l'argomento. Con <code>**testo**</code> metti il grassetto.</p>
+      <div id="catList"></div>
+      <button class="btn primary" id="catAdd" style="margin-top:10px">+ Nuovo argomento</button>
+    </div>
+    <div class="panel">
+      <h2>Scenari delle esercitazioni</h2>
+      <div id="scenList"></div>
+      <button class="btn primary" id="scenAdd" style="margin-top:10px">+ Nuovo scenario</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB ARCHIVIO ===== -->
+<div id="tab-archivio" class="app single" style="display:none">
+  <div><div class="panel"><h2>Documenti salvati</h2><div id="arcList"></div></div></div>
+</div>
+
+<!-- ===== TAB IMPOSTAZIONI ===== -->
+<div id="tab-impost" class="app single" style="display:none">
+  <div>
+    <div class="panel">
+      <h2>Valori predefiniti</h2>
+      <label>Indirizzo della casetta (app o pagina Home)</label>
+      <input type="text" data-s="homeUrl" placeholder="https://…">
+      <label>Cantiere (riunioni ordinarie, spazi confinati, lavori in quota, sollevamenti, esercitazioni)</label>
+      <input type="text" data-s="cantiere">
+      <label>Cantiere (coordinamenti)</label>
+      <input type="text" data-s="cantiereCoord">
+      <div class="row">
+        <div><label>Testo redatto da</label><input type="text" data-s="redatto"></div>
+        <div><label>Verbale emesso da</label><input type="text" data-s="emesso"></div>
+      </div>
+      <label>Per conoscenza (una voce per riga)</label>
+      <textarea data-s="conoscenza" rows="3"></textarea>
+    </div>
+    <div class="panel">
+      <h2>Backup</h2>
+      <p class="hint" style="margin-top:0">I dati restano nel browser di questo computer. Esporta un backup ogni tanto.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="bkExp">Esporta backup (JSON)</button>
+        <label class="btn" style="margin:0">Importa backup<input type="file" id="bkFile" accept=".json" hidden></label>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<div class="credit">by Simone Lacognata</div>
+<div id="printArea"></div>
+<script>
+"use strict";
+const KEY="verbali_riunioni_v2", KEY1="verbali_riunioni_v1";
+const MESI=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const TIPI={
+  mensile:{label:"Riunione mensile",ord:1},
+  psf:{label:"PSF#",ord:1},
+  vizi:{label:"Vizi comportamentali",ord:1},
+  esercitazione:{label:"Esercitazione",ord:1},
+  coordinamento:{label:"Coordinamento giornaliero di cantiere",ord:0},
+  coordimprese:{label:"Coordinamento tra imprese",ord:0},
+  spazi:{label:"Spazi confinati",ord:0},
+  quota:{label:"Lavori in quota",ord:0},
+  sollevamenti:{label:"Sollevamenti",ord:0},
+  libera:{label:"Altra straordinaria",ord:0}
+};
+const FOOT_RIU="Allegato E_r03 del 18/03/18 a: pro sg hse 003 eni spa UPS DICS “Competenza, informazione, formazione, addestramento e consapevolezza HSE”";
+const FOOT_ESE="Allegato A r04 del 15/05/2022 a: opi sg hse 001 eni spa nr DICS “Esercitazioni di emergenza HSE”";
+const FOOT2="Questo documento è di proprietà Eni SpA che se ne riserva tutti i diritti";
+const SCOPO_DEF="Verificare l’efficacia delle procedure, strategie operative, formazione ed addestramento del personale;\nVerificare l’efficienza delle dotazioni e attrezzature antincendio;\nVerificare i flussi informativi.";
+
+/* ===== libreria testi automatici (bozze da rivedere) ===== */
+const LIB={
+ dpi:{t:"DPI – Segnaletica di sicurezza",r:"pro-sg-hse-024-eni spa UPS DICS; opi-sg-hse-007-DICS-e&p",
+  p:["È stato ricordato che i Dispositivi di Protezione Individuale rappresentano l’ultima barriera a tutela del lavoratore e che il loro utilizzo è obbligatorio quando il rischio non può essere eliminato o ridotto in modo sufficiente con misure di prevenzione collettiva, mezzi tecnici, misure organizzative o procedurali, in coerenza con la procedura pro-sg-hse-024 e con il D.Lgs. 81/08. È stato sottolineato che il DPI non elimina il pericolo ma ne limita le conseguenze, e che per questo non può mai sostituire una corretta pianificazione dell’attività.",
+  "Sono stati richiamati i DPI e gli indumenti di lavoro previsti per l’accesso al sito e per la specifica attività (ad esempio casco, calzature di sicurezza, occhiali o visiera, guanti idonei al rischio, indumenti di lavoro), che devono essere scelti in funzione dei rischi indicati nel Permesso di Lavoro e nella valutazione dei rischi e devono essere marcati CE e adeguati alla taglia e alle condizioni di impiego. È stato ribadito che i DPI sono personali e non vanno scambiati o prestati.",
+  "È stata illustrata la corretta gestione dei DPI: controllo visivo prima di ogni utilizzo, verifica dell’integrità e della data di scadenza, pulizia e conservazione secondo le istruzioni del fabbricante, sostituzione immediata dei dispositivi danneggiati o deteriorati e divieto di modificarli o di utilizzarli per scopi diversi da quelli previsti. Chiunque riscontri un difetto è tenuto a segnalarlo al proprio preposto prima di iniziare o proseguire l’attività.",
+  "Sono state richiamate le modalità corrette di utilizzo degli oto-protettori nelle aree a rumore elevato: scelta del modello adatto, inserimento o posizionamento corretto, mantenimento per tutta la durata dell’esposizione e controllo dello stato di usura. È stato inoltre ricordato che gli ODS in vigore vanno conosciuti e rispettati da tutto il personale, sia Eni sia delle ditte contrattiste.",
+  "È stata richiamata la segnaletica di sicurezza presente in sito (divieto, avvertimento, prescrizione, salvataggio e antincendio, riconoscibili per forma e colore) con riferimento alla opi-sg-hse-007-DICS-e&p. È stato ribadito l’obbligo di rispettarla, di non rimuoverla o danneggiarla e di segnalare ai responsabili la segnaletica mancante, illeggibile o non più coerente con la situazione dei luoghi. Ai preposti è stato richiesto di vigilare sull’effettivo utilizzo dei DPI e di applicare la Stop Work Authority in caso di non conformità."]},
+ spazi:{t:"Lavori in ambienti sospetti di inquinamento o confinati",r:"pro-sg-hse-025-eni spa UPS DICS; D.P.R. 177/2011",
+  p:["È stato richiamato che gli ambienti sospetti di inquinamento o confinati sono spazi con aperture di accesso e uscita limitate, ventilazione naturale sfavorevole o assente e non progettati per la permanenza continuativa di persone, nei quali possono essere presenti o svilupparsi atmosfere carenti di ossigeno, tossiche, infiammabili o esplosive. È stato sottolineato che il pericolo spesso non è percepibile con i sensi e che per questo molti infortuni gravi in questi ambienti coinvolgono anche i soccorritori.",
+  "Sono stati ricordati gli ambienti che in particolari circostanze possono configurarsi come confinati: vasche, camini, candele evaporatrici, camere di combustione, camere non ventilate o scarsamente ventilate. È stata inoltre richiamata l’attenzione sulle precauzioni da adottare negli scavi per evitare rotture di condotte, con verifica preventiva dei sottoservizi, cartellonista, delimitazione delle aree e controllo continuo delle condizioni.",
+  "È stato ribadito che l’accesso è consentito solo dopo la riunione preliminare e il controllo documentale del personale, dei mezzi e delle attrezzature, la verifica del possesso dei requisiti di qualificazione previsti dal D.P.R. 177/2011 e dalla procedura pro-sg-hse-025, e il rilascio del Permesso di Lavoro con tutti gli allegati compilati. È stato ricordato che la documentazione va predisposta prima dell’inizio dell’attività e che ogni variazione richiede una nuova verifica.",
+  "Sono stati richiamati i ruoli e le responsabilità: preposto, addetti all’ingresso, sorvegliante esterno sempre presente all’imbocco, squadra di emergenza. Sono state illustrate le misure di prevenzione: isolamento dell’ambiente da fonti di energia e di fluidi, bonifica e ventilazione, misurazione dell’atmosfera prima dell’ingresso e monitoraggio continuo durante il lavoro, utilizzo dei DPI e delle protezioni respiratorie previste, imbracatura e sistemi di recupero, illuminazione e comunicazione con l’esterno.",
+  "È stata sottolineata l’importanza del briefing pre-attività con simulazione di emergenza obbligatoria e della definizione chiara del piano di emergenza e recupero. È stato ribadito il divieto assoluto di entrare per soccorrere un collega senza essere addestrati e dotati dei mezzi previsti: in caso di emergenza si dà l’allarme e si attende la squadra di soccorso. È stata infine richiamata la Stop Work Authority, che chiunque può esercitare in caso di dubbio o di variazione delle condizioni."]},
+ quota:{t:"Lavori in quota",r:"D.Lgs. 81/08 Titolo IV Capo II (artt. 107, 111, 115)",
+  p:["È stato richiamato che si definisce lavoro in quota l’attività lavorativa che espone al rischio di caduta da una quota posta ad altezza superiore a 2 m rispetto a un piano stabile (art. 107 D.Lgs. 81/08). È stato ricordato che le cadute dall’alto restano una delle principali cause di infortuni gravi e mortali e che il rischio va valutato prima di ogni attività, anche per lavori di breve durata.",
+  "È stato illustrato l’ordine di priorità delle misure di protezione: eliminare il lavoro in quota quando possibile, utilizzare protezioni collettive (parapetti, ponteggi, piattaforme di lavoro, reti) e ricorrere ai DPI anticaduta solo quando le protezioni collettive non sono realizzabili o non sono sufficienti (artt. 111 e 115). Sono stati richiamati i componenti del sistema anticaduta: imbracatura, cordini, dissipatori di energia, connettori e punti di ancoraggio idonei, con verifica del tirante d’aria libero sotto il lavoratore.",
+  "Sono stati ricordati i requisiti delle attrezzature: ponteggi montati, modificati e smontati solo da personale formato e secondo il piano di montaggio, uso e smontaggio; trabattelli montati secondo il libretto del fabbricante; scale portatili impiegate solo per lavori di breve durata e in condizioni di appoggio sicuro; piattaforme di lavoro elevabili condotte da personale abilitato e utilizzate secondo le istruzioni del fabbricante. Prima di ogni utilizzo vanno controllati lo stato delle attrezzature e dei DPI.",
+  "È stata sottolineata la necessità di una formazione e di un addestramento specifici per l’uso dei DPI anticaduta, di delimitare e segnalare l’area sottostante per il rischio di caduta di oggetti, di assicurare utensili e materiali e di valutare le condizioni meteo (vento, pioggia, ghiaccio, scarsa visibilità) sospendendo l’attività quando non sono idonee. Le attività sono subordinate al Permesso di Lavoro, con verifica delle interferenze con altre lavorazioni.",
+  "È stata infine richiamata la pianificazione dell’emergenza: individuazione preventiva delle modalità di recupero di un lavoratore sospeso o infortunato, disponibilità dei mezzi e del personale addestrato e tempi di intervento compatibili con i rischi della sospensione inerte. È stata ribadita la Stop Work Authority in caso di dubbio sulla sicurezza delle protezioni o delle attrezzature."]},
+ sollevamenti:{t:"Sollevamenti e movimentazione dei carichi",r:"pro-sg-hse-040-eni-spa_UPS-DICS, allegati A-D-H",
+  p:["È stato richiamato che le operazioni di sollevamento sono attività a rischio elevato, per la possibilità di caduta del carico, di ribaltamento del mezzo e di schiacciamento delle persone, e vanno pianificate e autorizzate secondo la procedura pro-sg-hse-040, con Permesso di Lavoro e relativi allegati A-D-H compilati prima dell’inizio.",
+  "Sono state ricordate le verifiche preliminari su personale, mezzi e attrezzature: controllo documentale, presenza della targa con la portata, verifiche periodiche in corso di validità, stato di manutenzione e dispositivi di sicurezza del mezzo di sollevamento. Gli accessori (brache, catene, funi, golfari, grilli, ganci) devono essere marcati, integri, di portata adeguata e controllati prima di ogni utilizzo; quelli danneggiati vanno messi fuori servizio.",
+  "È stato sottolineato che i sollevamenti possono essere eseguiti solo da operatori abilitati, con il supporto di imbracatori e segnalatori formati e con comunicazione chiara, basata su segnali gestuali o su radio. Sono stati richiamati la corretta imbracatura (baricentro del carico, angolo delle brache, protezione degli spigoli), il divieto di tiri in diagonale e il rispetto dei limiti di portata alle varie configurazioni del mezzo.",
+  "Sono state illustrate le condizioni dell’area: delimitazione della zona di manovra, stabilità e portanza del terreno, corretto posizionamento di stabilizzatori e ancoraggi, distanze di sicurezza da linee elettriche, impianti e strutture, valutazione delle condizioni meteo con sospensione dell’attività in caso di vento oltre i limiti e di scarsa visibilità. È stato ribadito il divieto assoluto di sostare o transitare sotto i carichi sospesi.",
+  "È stato richiesto a tutti di segnalare immediatamente anomalie e quasi-incidenti, di non improvvisare variazioni rispetto al piano di sollevamento e di applicare la Stop Work Authority in caso di dubbio. Prima dell’inizio è previsto un briefing con tutto il personale coinvolto."]},
+ swa:{t:"Stop Work Authority",r:"",
+  p:["È stato ricordato che ogni lavoratore, Eni o di ditta contrattista, ha il diritto e il dovere di interrompere immediatamente un’attività quando ritiene che sussistano condizioni di pericolo, di non conformità alle procedure o di dubbio sulla sicurezza, senza dover chiedere autorizzazione e senza timore di conseguenze.",
+  "Sono stati illustrati principio e modalità di applicazione: fermare l’attività in sicurezza, avvisare il preposto e i responsabili, descrivere la situazione, individuare insieme le misure correttive. L’attività può riprendere solo dopo che la situazione è stata analizzata e risolta e i responsabili hanno dato il consenso; se il problema non è risolto, il lavoro non riprende.",
+  "È stato sottolineato che l’uso della Stop Work Authority è considerato un comportamento positivo e che va riconosciuto e valorizzato, e che anche il personale che assiste a un’attività a rischio senza esserne coinvolto direttamente può e deve intervenire. È stata condotta una simulazione (drill) per verificare la comprensione e la corretta applicazione da parte di tutti."]},
+ psf:{t:"Process Safety Fundamentals (PSF)",r:"Eni Process Safety Fundamentals",
+  p:["Sono stati presentati i contenuti dei Process Safety Fundamentals Eni: PSF# [indicare numero e titolo], finalizzati a prevenire eventi di rilascio di sostanze pericolose, incendio ed esplosione, che possono avere conseguenze gravi per le persone, per l’ambiente e per gli impianti. È stato ricordato che la sicurezza di processo si basa sul mantenimento delle barriere tecniche, organizzative e comportamentali.",
+  "È stata discussa l’applicazione dei principi alle attività svolte in sito: rispetto dei permessi di lavoro e degli isolamenti, mantenimento dell’integrità delle apparecchiature, attenzione ai segnali di anomalia (perdite, odori, rumori, parametri anomali) e importanza di segnalare tempestivamente ogni difformità.",
+  "Sono stati richiamati i comportamenti attesi da tutto il personale: conoscere i rischi del proprio impianto o area di lavoro, non disattivare né by-passare sistemi di protezione senza autorizzazione, applicare le procedure di avviamento, fermata e intervento e utilizzare la Stop Work Authority in caso di dubbio."]},
+ vizi:{t:"Vizi comportamentali",r:"",
+  p:["Sono stati richiamati i comportamenti scorretti che più frequentemente sono alla base di infortuni e quasi-incidenti: fretta e pressione sui tempi, abitudine e routine che portano a dare per scontato il rischio, eccessiva sicurezza di sé, scorciatoie nelle procedure, mancato utilizzo o utilizzo scorretto dei DPI, distrazioni (ad esempio l’uso del telefono durante le attività) e mancata segnalazione di anomalie e quasi-incidenti.",
+  "È stato sottolineato che questi comportamenti non nascono da cattiva volontà ma da abitudini consolidate e dalla percezione che “non succede niente”, e che proprio per questo vanno riconosciuti e affrontati apertamente. Sono stati portati esempi concreti di situazioni tipiche di cantiere, come l’avvicinamento a carichi sospesi, il passaggio in aree delimitate, la rimozione di protezioni per fare prima.",
+  "Sono state condivise le misure per contrastarli: pianificare e valutare i rischi prima di iniziare ogni attività, prendersi il tempo necessario, rispettare le procedure anche quando sembrano ridondanti, richiamarsi a vicenda in modo costruttivo, segnalare quasi-incidenti e condizioni pericolose e applicare la Stop Work Authority. È stato ribadito il ruolo di esempio di preposti e responsabili nel mantenere comportamenti corretti e nel non tollerare scostamenti."]},
+ coord:{t:"Coordinamento giornaliero di cantiere",r:"",
+  p:["Sono state illustrate le attività previste per la giornata, le squadre coinvolte, le aree di lavoro, i mezzi e le attrezzature impiegate, specificando per ogni attività i referenti e le responsabilità. È stata verificata la coerenza di quanto programmato con i Permessi di Lavoro e le autorizzazioni disponibili.",
+  "Sono state analizzate le possibili interferenze tra le attività contemporanee, individuando le misure per gestirle: separazione temporale o spaziale delle lavorazioni, delimitazione e segnalazione delle aree, comunicazione tra i responsabili. Sono state richiamate le regole di viabilità, di accesso al sito, di movimentazione dei mezzi e di stoccaggio dei materiali.",
+  "Sono stati ricordati i DPI richiesti, le condizioni meteo e i loro effetti sulle lavorazioni, i punti di raccolta e le vie di esodo, i nominativi della squadra di emergenza e le modalità di allarme. Sono stati ribaditi l’obbligo di segnalare qualsiasi anomalia, quasi-incidente o variazione del programma e la possibilità per chiunque di applicare la Stop Work Authority."]},
+ coordimprese:{t:"Coordinamento tra imprese",r:"art. 26 D.Lgs. 81/08",
+  p:["È stata richiamata la cooperazione e il coordinamento tra le imprese presenti in cantiere ai sensi dell’art. 26 del D.Lgs. 81/08: il committente e le imprese si informano reciprocamente sui rischi specifici delle rispettive attività e coordinano gli interventi di protezione e prevenzione, con particolare attenzione ai rischi derivanti dalle interferenze.",
+  "Sono state riesaminate le attività svolte contemporaneamente dalle diverse imprese, le interferenze individuate e le relative misure di prevenzione, con riferimento ai documenti di coordinamento previsti. È stata verificata la presenza dei referenti di ciascuna impresa e la chiarezza di compiti e responsabilità.",
+  "Sono state ricordate le regole per la gestione di eventuali subappalti, che devono essere preventivamente autorizzati e accompagnati dalla verifica dell’idoneità tecnico-professionale, e l’obbligo di comunicare tempestivamente ogni variazione di attività, personale o attrezzature che possa modificare le interferenze. È stata ribadita l’importanza di una comunicazione chiara e continua tra le imprese e con la direzione lavori."]},
+ pdl:{t:"Permesso di lavoro (PdL)",r:"",
+  p:["Sono state richiamate le fasi del Permesso di Lavoro: riunione preliminare e verifica documentale di personale, mezzi e attrezzature, sopralluogo congiunto nell’area di intervento, valutazione dei rischi dell’attività e delle interferenze, compilazione e autorizzazione del permesso con gli allegati previsti.",
+  "Sono state ricordate le misure da attuare prima dell’inizio: isolamenti e messa in sicurezza degli impianti, bonifiche e controlli atmosferici quando richiesti, delimitazione dell’area e disponibilità dei mezzi di emergenza. Il permesso è valido solo per l’attività, l’area e il periodo indicati.",
+  "È stato ribadito che nessuna attività inizia senza permesso autorizzato, che ogni variazione delle condizioni o dell’attività comporta la sospensione e una nuova valutazione e che a fine lavoro l’area va lasciata in sicurezza e il permesso formalmente chiuso."]},
+ emerg:{t:"Emergenza ed evacuazione",r:"",
+  p:["Sono stati richiamati il segnale di allarme, le vie di esodo e i punti di raccolta del sito, con l’indicazione che all’allarme tutto il personale deve interrompere le attività, mettere in sicurezza attrezzature e mezzi e raggiungere con ordine il punto di raccolta senza correre e senza utilizzare ascensori.",
+  "Sono stati ricordati i ruoli in emergenza: Coordinatore dell’Emergenza, squadra di emergenza, preposti delle ditte. È stata illustrata l’importanza dell’appello al punto di raccolta e del confronto con l’elenco dei presenti, e il divieto di rientrare nell’area prima dell’autorizzazione del Coordinatore dell’Emergenza.",
+  "È stato richiesto di conoscere la posizione dei presidi antincendio e di primo soccorso, di segnalare immediatamente emergenze o principi di incendio dando le informazioni essenziali (cosa, dove, quante persone coinvolte) e di non intervenire se non addestrati."]},
+ estint:{t:"Utilizzo dei mezzi estinguenti",r:"",
+  p:["Sono stati richiamati ubicazione, segnalazione e controllo periodico degli estintori e dei mezzi antincendio presenti in sito, con la verifica dello stato (sigillo, manometro, data di controllo) e l’obbligo di segnalare quelli mancanti, danneggiati o non accessibili.",
+  "È stata illustrata la scelta dell’agente estinguente in funzione della classe di fuoco (solidi, liquidi infiammabili, gas, apparecchiature elettriche, metalli) e le conseguenze di un uso improprio, ad esempio dell’acqua su apparecchiature in tensione.",
+  "Sono state spiegate le regole di utilizzo: dare l’allarme, valutare se l’incendio è controllabile, operare con una via di fuga alle spalle e a favore di vento, dirigere il getto alla base delle fiamme con movimento a ventaglio e desistere se la situazione non è sotto controllo. A fine utilizzo l’estintore va segnalato per la sostituzione o la ricarica."]},
+ oll:{t:"Outside Lesson Learned",r:"",
+  p:["È stato analizzato l’evento [indicare titolo e numero dell’OLL], con la descrizione della dinamica, delle cause dirette e profonde, delle barriere venute meno e delle conseguenze.",
+  "Sono state individuate le lezioni applicabili alle attività del sito, confrontando le condizioni dell’evento con quelle presenti in cantiere, e le azioni per evitare eventi analoghi: verifica delle procedure, dei controlli e dei comportamenti. È stato invitato il personale a condividere esperienze e osservazioni."]}
+};
+const LIBKEYS=Object.keys(LIB);
+const AUTOLIB=[[/dpi|segnaletic/i,"dpi"],[/confinat/i,"spazi"],[/quota|caduta/i,"quota"],[/sollev|carichi|gru/i,"sollevamenti"],[/stop work/i,"swa"],[/psf|process safety/i,"psf"],[/vizi|comportament/i,"vizi"],[/coordinament.*impres|interferenz/i,"coordimprese"],[/coordinament|giornalier/i,"coord"],[/permess|pdl/i,"pdl"],[/emergenz|evacuaz/i,"emerg"],[/estint|antincend/i,"estint"],[/lesson|oll/i,"oll"]];
+function autoLib(t){ const r=[]; AUTOLIB.forEach(([re,k])=>{ if(re.test(t)&&!r.includes(k)) r.push(k); }); return r.slice(0,3); }
+
+/* ===== dati ===== */
+function defaultDB(){return{
+  settings:{homeUrl:"",cantiere:"CENTRALE GAS CASALBORSETTI",cantiereCoord:"CENTRALE GAS CASALBORSETTI-Cantiere Revamping",redatto:"Tuzzetti Graziano",emesso:"Sciaulino Massimo – Pizzardi Antonio",conoscenza:"SIC Ciarapica Alunni Costanza\nRSPP Gaj Alessandro\nD.R. Sciaulino Massimo\nV.D.R. Pizzardi Antonio"},
+  catalogo:[
+   {n:3,titolo:"DPI",arg:"Argomento 3: DPI – Segnaletica di sicurezza",odg:"**Argomento 3**. **DPI** – Segnaletica di sicurezza: utilizzo e manutenzione DPI (pro-sg-hse-024-eni spa UPS DICS), modalità corrette di utilizzo degli oto-protettori, ODS in vigore; segnaletica di sicurezza (opi-sg-hse-007-DICS-e&p).",lib:["dpi"]},
+   {n:9,titolo:"Lavori in ambienti sospetti di inquinamento o confinati",arg:"Argomento 9: Lavori in ambienti sospetti di inquinamento o confinati",odg:"**Argomento 9**. **Lavori in ambienti sospetti di inquinamento o confinati** (pro-sg-hse-025-eni spa UPS DICS): ambienti che in particolari circostanze possono configurarsi come ambienti confinati (vasche, camini, candele evaporatrici, camere di combustione, camere non ventilate o scarsamente ventilate), precauzioni al fine di evitare rotture condotte in scavo, cartellonista, documentazione da predisporre, ruoli, ecc.",lib:["spazi"]},
+   {n:25,titolo:"Outside Lesson Learned / PSF / Stop Work Authority Drill",arg:"Argomento 25: Outside Lesson Learned – PSF – Stop Work Authority Drill",odg:"**Argomento 25**. – Outside Lesson Learned OLL # 7 2022 Infortunio mortale Lavoratori deceduti nel crollo di una trincea Texas\nEni Process Safety Fundamentals - PSF#1 – PSF#2 - PSF#3\n**Simulazione Stop Work Authority Drill**: Principio, applicazione e simulazione.",lib:["oll","psf","swa"]}
+  ],
+  scenari:[{n:21,nome:"Utilizzo mezzi estinguenti"},{n:2,nome:"Evacuazione"},{n:26,nome:"Evacuazione del sito per condizioni meteo avverse"}],
+  piano:{anno:2026,mesi:{"11":{args:[3,9,25],eserc:"Scenario 21, 2"}}},
+  archivio:[],draft:null};}
+function load(){
+  const def=defaultDB();
+  for(const k of [KEY,KEY1]){
+    try{ const raw=localStorage.getItem(k); if(raw){ const d=JSON.parse(raw);
+      const db=Object.assign(def,d,{settings:Object.assign(def.settings,d.settings||{})});
+      if(k===KEY1){ db.draft=null; db.catalogo.forEach(c=>{ if(!c.lib) c.lib=autoLib(c.titolo); }); }
+      return db; } }catch(e){ console.error(e); }
+  }
+  return def;
+}
+function fixCons(t){ t=t||""; if(/V\.?D\.?R\./i.test(t)) return t; const l=t.split("\n"); const i=l.findIndex(x=>/^D\.R\./.test(x.trim())); if(i>=0) l.splice(i+1,0,"V.D.R. Pizzardi Antonio"); else l.push("V.D.R. Pizzardi Antonio"); return l.join("\n"); }
+let DB=load(), S=null, saveTimer=null;
+function persist(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ DB.draft=S; localStorage.setItem(KEY,JSON.stringify(DB)); stato("salvato"); }catch(e){ stato("memoria piena o non disponibile: esporta un backup"); } },250); }
+function stato(t){ $("#statoSalv").textContent=t; }
+
+/* ===== utilità ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmtData=iso=>{ if(!iso) return ""; const [y,m,d]=iso.split("-"); return `${d}.${m}.${y}`; };
+const oggi=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const durata=(a,b)=>{ if(!a||!b) return ""; const [h1,m1]=a.split(":").map(Number),[h2,m2]=b.split(":").map(Number); const d=(h2*60+m2)-(h1*60+m1); return d>0?d:""; };
+const catById=n=>DB.catalogo.find(c=>c.n===n);
+const isEse=()=>S.tipo==="esercitazione";
+const nums=s=>(String(s).match(/\d{1,2}/g)||[]).map(Number);
+
+/* ===== generazione testi ===== */
+function testoTema(k){
+  const L=LIB[k];
+  if(L) return `**${L.t}**${L.r?` (${L.r})`:""}\n`+L.p.join("\n");
+  return `**${k}**\nÈ stato trattato l’argomento «${k}»: ne sono state illustrate le finalità e i rischi connessi alle attività svolte in sito, con riferimento alla valutazione dei rischi e alle procedure applicabili.\nSono state richiamate le misure di prevenzione e protezione da adottare, i DPI necessari, i ruoli e le responsabilità dei presenti e le regole di coordinamento con le altre attività e imprese.\nÈ stato chiesto a tutti di segnalare tempestivamente anomalie, quasi-incidenti e situazioni di pericolo, di non improvvisare variazioni rispetto a quanto pianificato e di applicare la Stop Work Authority in caso di dubbio.`;
+}
+const odgTema=k=>LIB[k]?`**${LIB[k].t}**${LIB[k].r?` (${LIB[k].r})`:""}`:`**${k}**`;
+function testoCatalogo(c){
+  const libs=(c.lib&&c.lib.length?c.lib:autoLib(c.titolo)).filter(k=>LIB[k]);
+  const head=`**${c.arg||("Argomento "+c.n+": "+c.titolo)}**\n`;
+  if(!libs.length) return head+testoTema(c.titolo).split("\n").slice(1).join("\n");
+  return head+libs.map(k=>(libs.length>1?`**${LIB[k].t}**\n`:"")+LIB[k].p.join("\n")).join("\n");
+}
+function genera(silent){
+  if(!silent && S.argomenti.some(a=>a.azioni||a.oss||a.arg) && !confirm("Il testo attuale degli argomenti verrà sostituito. Continuare?")) return;
+  S.argomenti=S.temi.map(k=>({arg:testoTema(k),azioni:"",oss:""}));
+  if(!S.odg.some(x=>x.trim())) S.odg=S.temi.map(odgTema);
+  if(!silent){ renderAll(); persist(); }
+}
+function promptTesto(){
+  const lista=S.temi.map(k=>"- "+(LIB[k]?LIB[k].t+(LIB[k].r?" ("+LIB[k].r+")":""):k)).join("\n");
+  return `Scrivi in italiano, in forma di verbale, il testo da inserire nella colonna "Argomenti" di un Verbale di Riunione HSE (Eni DICS – ${S.cantiere}).\nTipo di riunione: ${TIPI[S.tipo].label}.\nArgomenti da trattare:\n${lista||"- (da indicare)"}\n\nPer ogni argomento scrivi 1-2 paragrafi al passato ("sono stati illustrati…", "è stato richiamato…") con finalità, rischi, misure di prevenzione e comportamenti attesi. Cita norme o procedure solo se sei certo. Non inventare numeri di procedura, nomi, date o orari. Tono tecnico e sintetico, massimo 150 parole per argomento.`;
+}
+function fasiEsercitazione(){
+  const sc=(S.scenari||[]).map(n=>DB.scenari.find(x=>x.n===n)).filter(Boolean);
+  let t="Prima di avviare la simulazione dello stato di emergenza, si è tenuto un briefing iniziale per illustrare le modalità di svolgimento della prova e definirne le finalità. L’obiettivo è sensibilizzare tutto il personale presente al rigoroso rispetto delle procedure e delle istruzioni operative per la tutela della salute, della sicurezza delle persone e dell’ambiente.";
+  if(!sc.length) return t+"\n\n**Scenario**: [selezionare lo scenario]";
+  sc.forEach(s=>{
+    t+=`\n\n**Scenario n.${s.n} – ${s.nome}**\nDescrizione dell’evento simulato: [descrivere l’evento].\nCronologia:`;
+    let fasi;
+    if(/estint/i.test(s.nome)) fasi=["Individuazione del focolaio simulato e attivazione dell’allarme","Prelievo dell’estintore e scelta dell’agente estinguente","Utilizzo del mezzo estinguente sul focolaio simulato","Verifica dello spegnimento e ripristino delle dotazioni"];
+    else if(/evacuaz/i.test(s.nome)) fasi=["Attivazione del segnale di allarme da parte del Coordinatore dell’Emergenza","Interruzione delle attività e messa in sicurezza di attrezzature e mezzi","Raggiungimento del Punto di Riunione da parte del personale","Appello e confronto con l’elenco dei presenti","Cessato allarme e ripristino delle attività"];
+    else fasi=["Inizio dell’evento simulato e attivazione dell’allarme","Intervento del personale secondo le procedure","Messa in sicurezza dell’area","Cessato allarme e ripristino delle attività"];
+    fasi.forEach(f=>t+=`\n• Ore __:__ – ${f}`);
+  });
+  return t;
+}
+function scenTxt(){ return (S.scenari||[]).map(n=>DB.scenari.find(x=>x.n===n)).filter(Boolean).map(s=>`**Scenario n.${s.n}**: ${s.nome};`).join("\n"); }
+
+/* ===== modello ===== */
+function nuovoDoc(tipo){
+  const iso=oggi();
+  const v={id:uid(),tipo:"mensile",data:iso,numero:"",cantiere:"",straord:0,incidente:"NO",livello:1,odg:[],ditte:"",righe:22,temi:[],argomenti:[],azioniPrec:"",stato:"",note:"",oraInizio:"",oraFine:"",mostraDurata:false,redatto:DB.settings.redatto,emesso:DB.settings.emesso,conoscenza:DB.settings.conoscenza,mese:+iso.slice(5,7),anno:+iso.slice(0,4),scopo:SCOPO_DEF,scenari:[],scenarioTxt:"",descrizione:"",ultima:"",problemi:"-",miglioramenti:"-",analisi:"",conclusioni:""};
+  return applyTipo(v,tipo);
+}
+function applyTipo(v,tipo){
+  v.tipo=tipo; const st=DB.settings;
+  v.cantiere=(tipo==="coordinamento"||tipo==="coordimprese")?st.cantiereCoord:st.cantiere;
+  v.straord=tipo==="libera"?1:(TIPI[tipo].ord?0:1);
+  v.mostraDurata=tipo==="sollevamenti"; v._mancanti=[];
+  const presets={psf:["psf"],vizi:["vizi"],coordinamento:["coord","pdl"],coordimprese:["coordimprese","pdl"],spazi:["spazi","swa"],quota:["quota","pdl","swa"],sollevamenti:["sollevamenti","swa"],libera:[]};
+  const odgFissi={
+    spazi:["Riunione preliminare controllo documentale del personale, mezzi, attrezzature","Verifica e compilazione documenti necessari per autorizzare il PdL (pro-sg-hse-025-eni-spa_UPS-DICS)","Briefing pre-attività e simulazione di emergenza obbligatoria.","Stop Work Authority - Definizione e applicazione","Definizione dei ruoli dei lavoratori Ram Meccanica e dei lavoratori Baldini Campedelli in spazi confinati"],
+    sollevamenti:["Briefing di sicurezza","Riunione preliminare controllo documentale del personale, mezzi, attrezzature","Verifica e compilazione documenti necessari per autorizzare il PdL (pro-sg-hse-040-eni-spa_UPS-DICS) con relativi allegati A-D-H","Briefing pre-attività","Stop Work Authority - Definizione e applicazione"]};
+  if(tipo==="mensile"){ caricaDaPiano(v); }
+  else if(tipo==="esercitazione"){ v.numero=numeroProposto(v); v.argomenti=[]; v.odg=[]; v.temi=[]; caricaEserDaPiano(v,true); }
+  else { v.temi=(presets[tipo]||[]).slice(); v.odg=(odgFissi[tipo]||[]).slice(); const tmp=v; tmp.argomenti=[]; v.argomenti=v.temi.map(k=>({arg:testoTema(k),azioni:"",oss:""})); if(!v.odg.length) v.odg=v.temi.map(odgTema); v.numero=numeroProposto(v); }
+  return v;
+}
+function numeroProposto(v){
+  const m=String(v.mese).padStart(2,"0");
+  if(v.tipo==="mensile") return `${m}/${v.anno}`;
+  if(v.tipo==="esercitazione") return `${m}-${v.anno}`;
+  const n=DB.archivio.filter(a=>a.tipo===v.tipo&&a.anno===v.anno&&a.mese===v.mese&&a.id!==v.id).length+1;
+  return `${n}_${m}-${v.anno}`;
+}
+function caricaDaPiano(v){
+  const rec=DB.piano.mesi[String(v.mese)]; const items=(rec?.args||[]).map(catById).filter(Boolean);
+  v.odg=items.map(c=>c.odg); v.argomenti=items.map(c=>({arg:testoCatalogo(c),azioni:"",oss:""}));
+  v._mancanti=(rec?.args||[]).filter(n=>!catById(n)); v.numero=numeroProposto(v);
+}
+function caricaEserDaPiano(v,silent){
+  const rec=DB.piano.mesi[String(v.mese)]; const ids=nums(rec?.eserc||"").filter(n=>DB.scenari.some(s=>s.n===n));
+  v.scenari=ids; v.scenarioTxt=scenTxt.call(null) ; v.numero=numeroProposto(v);
+}
+const _scenTxtFor=v=>{ const old=S; S=v; const t=scenTxt(); S=old; return t; };
+
+/* ===== editor ===== */
+function renderTipi(){
+  const mk=ord=>Object.entries(TIPI).filter(([k,t])=>(ord?t.ord:!t.ord)).map(([k,t])=>`<button class="chip ${S.tipo===k?"on":""}" data-tipo="${k}">${t.label}</button>`).join("");
+  $("#tipoOrd").innerHTML=mk(true); $("#tipoStr").innerHTML=mk(false);
+  const usaPiano=S.tipo==="mensile"||isEse(); $("#pianoBox").style.display=usaPiano?"block":"none";
+  $("#btnDaPiano").textContent=isEse()?"Carica scenari dal piano":"Carica argomenti dal piano";
+  const rec=DB.piano.mesi[String(S.mese)]; let h="";
+  if(usaPiano){
+    if(!rec) h=`Nel piano non c'è nulla per ${MESI[S.mese-1]} ${S.anno}.`;
+    else h=isEse()?(rec.eserc?`Esercitazione prevista: <b>${esc(rec.eserc)}</b>`:"Nessuna esercitazione indicata per il mese."):(rec.args.length?`Argomenti previsti: <b>${rec.args.join(", ")}</b>`:"Nessun argomento indicato per il mese.");
+    if(S._mancanti?.length) h+=`<br>Argomenti non presenti nella scheda "Argomenti": <b>${S._mancanti.join(", ")}</b>.`;
+  }
+  $("#hintPiano").innerHTML=h;
+  $("#lblNumero").textContent=isEse()?"Esercitazione n.":"Riunione n.";
+  $$("[data-for]").forEach(el=>{ const w=isEse()?"ese":"riu"; el.style.display=el.dataset.for.split(" ").includes(w)?"":"none"; });
+}
+function bindFields(){
+  $$("[data-k]").forEach(el=>{ const k=el.dataset.k; if(el.type==="checkbox") el.checked=!!S[k]; else el.value=S[k]??""; });
+  $$("[data-radio]").forEach(el=>{ el.checked=String(S[el.dataset.radio])===el.value; });
+  $("#selMese").value=S.mese; $("#selAnno").value=S.anno;
+}
+function renderTemi(){
+  const custom=S.temi.filter(k=>!LIB[k]);
+  $("#temiChips").innerHTML=LIBKEYS.map(k=>`<button class="chip ${S.temi.includes(k)?"on":""}" data-tema="${k}">${esc(LIB[k].t)}</button>`).join("")
+    +custom.map(k=>`<button class="chip on" data-temadel="${esc(k)}" title="Rimuovi">${esc(k)} ✕</button>`).join("");
+}
+function renderOdg(){
+  $("#odgList").innerHTML=S.odg.map((t,i)=>`<div class="item"><textarea data-odg="${i}" rows="3">${esc(t)}</textarea><div class="tools"><button class="btn sm" data-odgup="${i}">↑</button><button class="btn sm" data-odgdn="${i}">↓</button><button class="btn sm danger" data-odgdel="${i}">Elimina</button></div></div>`).join("")||`<div class="hint">Nessun punto: scegli gli argomenti e premi "Genera testo".</div>`;
+}
+function renderArg(){
+  $("#argList").innerHTML=S.argomenti.map((a,i)=>`<div class="item"><label>Argomento e testo</label><textarea data-arg="${i}" data-f="arg" rows="7">${esc(a.arg)}</textarea>
+  <div class="row"><div><label>Azioni a cura di</label><input type="text" data-arg="${i}" data-f="azioni" value="${esc(a.azioni)}"></div><div><label>Osservazioni / OdL</label><input type="text" data-arg="${i}" data-f="oss" value="${esc(a.oss)}"></div></div>
+  <div class="tools"><button class="btn sm danger" data-argdel="${i}">Elimina riga</button></div></div>`).join("")||`<div class="hint">Nessuna riga.</div>`;
+}
+function renderScenChips(){
+  $("#scenChips").innerHTML=DB.scenari.map(s=>`<button class="chip ${(S.scenari||[]).includes(s.n)?"on":""}" data-scen="${s.n}">${s.n} – ${esc(s.nome)}</button>`).join("")||`<span class="hint">Aggiungi gli scenari dalla scheda "Argomenti".</span>`;
+}
+function renderAll(){ renderTipi(); bindFields(); renderTemi(); renderOdg(); renderArg(); renderScenChips(); renderPaper(); }
+
+/* ===== foglio ===== */
+const box=on=>`<span class="box">${on?"✕":""}</span>`;
+function partRows(n){ let r=""; for(let i=0;i<n;i++) r+=`<tr class="part"><td></td><td></td><td></td><td></td></tr>`; return r; }
+function paperHTML(v){
+  const n=Math.max(3,+v.righe||22);
+  const cons=v.conoscenza.split("\n").filter(x=>x.trim()).map(esc).join("<br>");
+  if(v.tipo==="esercitazione"){
+    const dur=durata(v.oraInizio,v.oraFine);
+    const scopo=v.scopo.split("\n").filter(x=>x.trim()).map(x=>`<li>${esc(x.replace(/[;.]\s*$/,""))}</li>`).join("");
+    return `<table class="wrap"><thead><tr><td><div class="hdr"></div></td></tr></thead>
+    <tfoot><tr><td><div class="ftr">${esc(FOOT_ESE)}<small>${esc(FOOT2)}</small></div></td></tr></tfoot>
+    <tbody><tr><td>
+    <table>
+      <tr><td rowspan="2" style="width:40%"><b>Luogo:</b><br><b>${esc(v.cantiere)}</b></td><td rowspan="2" style="width:20%"><b>Esercitazione n.</b><br>${esc(v.numero)}</td><td rowspan="2" style="width:16%"><b>Data</b><br>${fmtData(v.data)}</td><td style="width:12%">${box(+v.livello===1)}<b>Livello 1</b></td><td>${box(!v.straord)}<b>Ordinaria</b></td></tr>
+      <tr><td>${box(+v.livello===2)}<b>Livello 2</b></td><td>${box(!!v.straord)}<b>Straordinaria</b></td></tr>
+      <tr><td colspan="3"><b>Stabilimento a rischio di Incidente rilevante</b> secondo D.Lgs. 105/15</td><td>${box(v.incidente==="SI")} SI</td><td>${box(v.incidente==="NO")} NO</td></tr>
+      <tr><td colspan="5"><b>Scopo dell’esercitazione</b><ul>${scopo}</ul></td></tr>
+      <tr><td colspan="5"><b>Scenario ipotizzato:</b><br>${rich(v.scenarioTxt)}</td></tr>
+    </table>
+    <table style="margin-top:4px"><tr><th style="width:36%">Cognome Nome</th><th style="width:30%">Società appartenenza</th><th style="width:10%">Preposto</th><th>Firma</th></tr>${partRows(n)}</table>
+    <table class="tight" style="margin-top:6px;break-before:page">
+      <tr><td><b>Note:</b> ${rich(v.note)}</td></tr>
+      <tr><td><b>Ora inizio esercitazione:</b> ${esc(v.oraInizio.replace(":","."))}</td></tr>
+      <tr><td><b>Descrizione delle fasi dell’esercitazione:</b><br>${rich(v.descrizione)}</td></tr>
+      <tr><td><b>Ora fine esercitazione:</b> ${esc(v.oraFine.replace(":","."))} &nbsp;&nbsp; <b>Tempo di esecuzione:</b> ${dur!==""?dur+"’":""}</td></tr>
+      <tr><td><b>Data e tempo di esecuzione dell’ultima esercitazione per lo stesso scenario:</b> ${rich(v.ultima)}</td></tr>
+      <tr><td><b>Eventuali problematiche emerse:</b> ${rich(v.problemi)}</td></tr>
+      <tr><td><b>Eventuali punti di miglioramento:</b> ${rich(v.miglioramenti)}</td></tr>
+      <tr><td><b>Analisi e valutazione delle performances:</b><br>${rich(v.analisi)}</td></tr>
+      <tr><td><b>Conclusioni:</b><br>${rich(v.conclusioni)}</td></tr>
+    </table>
+    <table class="tight" style="margin-top:6px">
+      <tr><td style="width:55%"><b>Testo redatto da</b> &nbsp; ${esc(v.redatto)}</td><td><b>Verbale emesso da</b> &nbsp; ${esc(v.emesso)}</td></tr>
+      <tr><td colspan="2"><b>Distribuzione</b></td></tr>
+      <tr><td><b>Tutti i siti:</b> SICS</td><td><b>Per conoscenza</b><br>${cons}</td></tr>
+      <tr><td colspan="2"><b>Siti produttivi:</b> PROD/CS · Resp. Stabilimento (siti D.Lgs. 105/15 e s.m.i.) · OPCS (in caso di anomalie/criticità)<br><b>Cantieri OPCS – PROG/CS:</b> Unità tecnica di OPCS – PROG/CS competente · OPCS – PROG/CS (in caso di anomalie/criticità)</td></tr>
+    </table>
+    </td></tr></tbody></table>`;
+  }
+  const odg=v.odg.filter(x=>x.trim()).map(x=>`<p>${rich(x)}</p>`).join("");
+  const ditte=v.ditte.trim()?`<p><b>Ditte presenti:</b><br>${esc(v.ditte).replace(/\n/g,"<br>")}</p>`:"";
+  const rows=(v.argomenti.length?v.argomenti:[{arg:"",azioni:"",oss:""}]).map(a=>`<tr><td class="nl" style="width:60%">${rich(a.arg)}</td><td class="nl" style="width:16%">${rich(a.azioni)}</td><td class="nl">${rich(a.oss)}</td></tr>`).join("");
+  const dur=v.mostraDurata?durata(v.oraInizio,v.oraFine):"";
+  return `<table class="wrap"><thead><tr><td><div class="hdr">MODULO DICS | Verbale di Riunione HSE</div></td></tr></thead>
+  <tfoot><tr><td><div class="ftr">${esc(FOOT_RIU)}<small>${esc(FOOT2)}</small></div></td></tr></tfoot>
+  <tbody><tr><td>
+  <div class="data">Data: &nbsp; ${fmtData(v.data)}</div>
+  <table>
+    <tr><td colspan="4"><b>Posto di lavoro / cantiere: ${esc(v.cantiere)}</b></td></tr>
+    <tr><td style="width:22%"><b>Riunione n.</b> ${esc(v.numero)}</td><td style="width:22%"><b>Ordinaria</b> ${box(!v.straord)}<br><b>Straordinaria</b> ${box(!!v.straord)}</td><td style="width:38%"><b>Stabilimento a rischio di Incidente rilevante</b> secondo D.Lgs. 105/15</td><td>${box(v.incidente==="SI")} SI<br>${box(v.incidente==="NO")} NO</td></tr>
+    <tr><td colspan="4" class="gap"></td></tr>
+    <tr><td colspan="4" class="odg"><div class="small"><b>Ordine del Giorno</b> (se da pianificazione, inserire anche il numero di riferimento dell’argomento)</div>${odg}${ditte}</td></tr>
+    <tr><td colspan="2"><b>N° Partecipanti Eni:</b></td><td colspan="2"><b>N° Partecipanti Ditte Contrattiste:</b></td></tr>
+  </table>
+  <table><tr><th style="width:36%">Cognome Nome</th><th style="width:30%">Società appartenenza</th><th style="width:10%">Preposto <sup>(1)</sup></th><th>Firma</th></tr>${partRows(n)}</table>
+  <p class="small" style="margin:4px 0 8px">(1) Indicare, per il personale di ogni singola ditta contrattista, chi ricopre il ruolo di preposto (chi ha firmato il registro preposti).</p>
+  <table class="tight" style="break-before:page">
+    <tr><td colspan="2"><b>Distribuzione</b></td></tr>
+    <tr><td style="width:62%"><b>Per competenza</b><br><b>Siti produttivi:</b> LUOGO DI LAVORO · SICS · RdP / Resp. Sito · OPCS (in caso di criticità) · DICS (in caso di criticità siti in D.Lgs. 105/15)<br><b>Cantieri:</b> LUOGO DI LAVORO · SICS · OPCS o PROG/CS · OPCS o PROG/CS (in caso di criticità)</td><td><b>Per conoscenza</b><br>${cons}</td></tr>
+    <tr><td><b>Testo redatto da</b> &nbsp; ${esc(v.redatto)}</td><td><b>Verbale emesso da</b> &nbsp; ${esc(v.emesso)}</td></tr>
+  </table>
+  <table class="tight argtab" style="margin-top:6px"><tr><th style="width:60%">Argomenti</th><th style="width:18%">Azioni a cura di (Indicare l’Unità)</th><th>Osservazioni e/o OdL (indicare se emessi e/o attivati)</th></tr>${rows}</table>
+  <table class="tight" style="margin-top:6px">
+    <tr><td style="width:50%"><b>Azioni emerse nelle riunioni precedenti:</b><br>${rich(v.azioniPrec)}</td><td><b>Stato avanzamento:</b><br>${rich(v.stato)}</td></tr>
+    <tr><td colspan="2"><b>Note:</b> ${rich(v.note)}<br><b>Ora inizio:</b> ${esc(v.oraInizio.replace(":","."))} &nbsp;&nbsp; <b>Ora fine:</b> ${esc(v.oraFine.replace(":","."))}${dur!==""?` &nbsp;&nbsp; <b>Durata:</b> ${dur} min`:""}</td></tr>
+  </table></td></tr></tbody></table>`;
+}
+function renderPaper(){ $("#paper").innerHTML=paperHTML(S); }
+function stampa(v){
+  $("#printArea").innerHTML=`<div class="paper">${paperHTML(v)}</div>`;
+  const t=document.title; document.title=`${TIPI[v.tipo]?.label||"Verbale"} ${fmtData(v.data)}`;
+  window.print(); document.title=t;
+}
+
+/* ===== eventi editor ===== */
+const touch=()=>{ renderPaper(); persist(); };
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.k){ S[t.dataset.k]=t.type==="checkbox"?t.checked:(t.type==="number"?+t.value:t.value); touch(); return; }
+  if(t.dataset.odg!==undefined){ S.odg[+t.dataset.odg]=t.value; touch(); return; }
+  if(t.dataset.arg!==undefined){ S.argomenti[+t.dataset.arg][t.dataset.f]=t.value; touch(); return; }
+  if(t.dataset.s){ DB.settings[t.dataset.s]=t.value; persist(); }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.radio){ const k=t.dataset.radio; S[k]=(k==="straord"||k==="livello")?+t.value:t.value; touch(); }
+  if(t.dataset.k==="data"){ const [y,m]=S.data.split("-").map(Number); if(y){ S.anno=y; S.mese=m; $("#selMese").value=m; $("#selAnno").value=y; renderTipi(); } }
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+  if(d.tipo){ S=applyTipo(S,d.tipo); renderAll(); persist(); }
+  if(d.tema){ const i=S.temi.indexOf(d.tema); if(i>=0) S.temi.splice(i,1); else S.temi.push(d.tema); renderTemi(); persist(); }
+  if(d.temadel){ S.temi=S.temi.filter(x=>x!==d.temadel); renderTemi(); persist(); }
+  if(d.odgup!==undefined){ const i=+d.odgup; if(i>0){ [S.odg[i-1],S.odg[i]]=[S.odg[i],S.odg[i-1]]; renderOdg(); touch(); } }
+  if(d.odgdn!==undefined){ const i=+d.odgdn; if(i<S.odg.length-1){ [S.odg[i+1],S.odg[i]]=[S.odg[i],S.odg[i+1]]; renderOdg(); touch(); } }
+  if(d.odgdel!==undefined){ S.odg.splice(+d.odgdel,1); renderOdg(); touch(); }
+  if(d.argdel!==undefined){ S.argomenti.splice(+d.argdel,1); renderArg(); touch(); }
+  if(d.scen){ const n=+d.scen; S.scenari=S.scenari||[]; const i=S.scenari.indexOf(n); if(i>=0) S.scenari.splice(i,1); else S.scenari.push(n); S.scenarioTxt=scenTxt(); bindFields(); renderScenChips(); touch(); }
+});
+$("#odgAdd").onclick=()=>{ S.odg.push(""); renderOdg(); touch(); };
+$("#argAdd").onclick=()=>{ S.argomenti.push({arg:"",azioni:"",oss:""}); renderArg(); touch(); };
+$("#temaAdd").onclick=()=>{ const v=$("#temaLibero").value.trim(); if(v&&!S.temi.includes(v)){ S.temi.push(v); $("#temaLibero").value=""; renderTemi(); persist(); } };
+$("#temaLibero").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#temaAdd").click(); } });
+$("#btnGenera").onclick=()=>{ if(!S.temi.length){ alert("Seleziona almeno un argomento."); return; } genera(false); };
+$("#btnPrompt").onclick=async()=>{
+  const p=promptTesto();
+  try{ await navigator.clipboard.writeText(p); stato("prompt copiato"); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=p; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); stato("prompt copiato"); }
+  alert("Prompt copiato. Incollalo in Copilot, poi incolla la risposta nelle righe di \"Testo degli argomenti\".");
+};
+$("#btnFasi").onclick=()=>{ if(S.descrizione.trim()&&!confirm("La descrizione attuale verrà sostituita. Continuare?")) return; S.descrizione=fasiEsercitazione(); bindFields(); touch(); };
+$("#selMese").innerHTML=MESI.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+$("#selMese").onchange=e=>{ S.mese=+e.target.value; S.numero=numeroProposto(S); bindFields(); renderTipi(); touch(); };
+$("#selAnno").onchange=e=>{ S.anno=+e.target.value; S.numero=numeroProposto(S); bindFields(); renderTipi(); touch(); };
+$("#btnDaPiano").onclick=()=>{
+  if(isEse()){ caricaEserDaPiano(S); S.scenarioTxt=scenTxt(); }
+  else { if(S.odg.length&&!confirm("Ordine del giorno e testi verranno sostituiti con quelli del piano. Continuare?")) return; caricaDaPiano(S); }
+  S.data=`${S.anno}-${String(S.mese).padStart(2,"0")}-${(S.data.split("-")[2]||"01")}`;
+  renderAll(); persist();
+};
+$("#btnStampa").onclick=()=>stampa(S);
+$("#btnNuovo").onclick=()=>{ if(confirm("Iniziare un nuovo documento? Quello attuale non salvato andrà perso.")){ S=nuovoDoc(S.tipo); renderAll(); persist(); } };
+$("#btnSalva").onclick=()=>{ const c=JSON.parse(JSON.stringify(S)); c.salvato=new Date().toISOString(); const i=DB.archivio.findIndex(a=>a.id===c.id); if(i>=0) DB.archivio[i]=c; else DB.archivio.unshift(c); persist(); stato("salvato in archivio"); };
+$("#btnHome").onclick=()=>{
+  let u=(DB.settings.homeUrl||"").trim();
+  if(!u){ u=(prompt("Indirizzo dell'app a cui tornare (es. la pagina Home di Power Apps):")||"").trim(); if(!u) return; DB.settings.homeUrl=u; persist(); }
+  location.href=u;
+};
+
+/* ===== tab ===== */
+$("#tabs").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(b) showTab(b.dataset.tab); };
+function showTab(t){
+  $$(".tab").forEach(x=>x.classList.toggle("on",x.dataset.tab===t));
+  ["verbale","piano","catalogo","archivio","impost"].forEach(n=>$("#tab-"+n).style.display=n===t?"":"none");
+  if(t==="piano") renderPiano();
+  if(t==="catalogo"){ renderCatalogo(); renderScenari(); }
+  if(t==="archivio") renderArchivio();
+  if(t==="impost") $$("[data-s]").forEach(el=>el.value=DB.settings[el.dataset.s]||"");
+  if(t==="verbale") renderAll();
+}
+
+/* ===== piano annuale ===== */
+const docsMese=m=>DB.archivio.filter(a=>a.mese===m&&a.anno===DB.piano.anno).sort((a,b)=>(a.data||"").localeCompare(b.data||""));
+function renderPiano(){
+  $("#pianoAnno").value=DB.piano.anno; $("#pianoAnnoLbl").textContent=DB.piano.anno;
+  $("#pianoBody").innerHTML=MESI.map((m,i)=>{
+    const r=DB.piano.mesi[String(i+1)]||{args:[],eserc:""};
+    const tit=r.args.map(n=>{ const c=catById(n); return c?`<div><b>${n}</b> – ${esc(c.titolo)}</div>`:`<div style="color:var(--warn)"><b>${n}</b> – da aggiungere in "Argomenti"</div>`; }).join("");
+    const docs=docsMese(i+1).map(a=>`<div style="margin-bottom:4px"><span class="hint">${esc(TIPI[a.tipo]?.label||a.tipo)} ${fmtData(a.data)}</span><br><button class="btn sm" data-pv="${a.id}">Visualizza</button> <button class="btn sm primary" data-ps="${a.id}">Stampa</button></div>`).join("");
+    return `<tr><td><b>${m}</b></td>
+      <td><input type="text" data-pm="${i+1}" data-pf="args" value="${esc(r.args.join(", "))}"></td>
+      <td>${tit}</td>
+      <td><input type="text" data-pm="${i+1}" data-pf="eserc" value="${esc(r.eserc||"")}"></td>
+      <td>${docs||'<span class="hint">nessuna</span>'}<div style="margin-top:4px"><button class="btn sm" data-pn="${i+1}">+ Riunione</button> <button class="btn sm" data-pe="${i+1}">+ Esercitazione</button></div></td></tr>`;
+  }).join("");
+}
+$("#pianoAnno").onchange=e=>{ DB.piano.anno=+e.target.value; persist(); renderPiano(); };
+$("#pianoBody").addEventListener("change",e=>{
+  const t=e.target; if(!t.dataset.pm) return;
+  const r=DB.piano.mesi[t.dataset.pm]||(DB.piano.mesi[t.dataset.pm]={args:[],eserc:""});
+  if(t.dataset.pf==="args") r.args=nums(t.value); else r.eserc=t.value;
+  persist(); renderPiano();
+});
+$("#pianoBody").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+  if(d.pv){ S=JSON.parse(JSON.stringify(DB.archivio.find(a=>a.id===d.pv))); showTab("verbale"); persist(); }
+  if(d.ps) stampa(DB.archivio.find(a=>a.id===d.ps));
+  if(d.pn||d.pe){ const m=+(d.pn||d.pe); const v=nuovoDoc(d.pn?"mensile":"esercitazione"); v.mese=m; v.anno=DB.piano.anno; v.data=`${v.anno}-${String(m).padStart(2,"0")}-01`; if(d.pn) caricaDaPiano(v); else { caricaEserDaPiano(v); v.scenarioTxt=_scenTxtFor(v); } S=v; showTab("verbale"); persist(); }
+});
+function scarica(nome,obj){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})); a.download=nome; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function leggiFile(input,cb){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ cb(JSON.parse(r.result)); }catch(e){ alert("File non valido."); } input.value=""; }; r.readAsText(f); }
+$("#pianoExp").onclick=()=>scarica(`piano_riunioni_${DB.piano.anno}.json`,{piano:DB.piano,catalogo:DB.catalogo,scenari:DB.scenari});
+$("#pianoFile").onchange=e=>leggiFile(e.target,d=>{ if(d.piano) DB.piano=d.piano; if(d.catalogo) DB.catalogo=d.catalogo; if(d.scenari) DB.scenari=d.scenari; persist(); renderPiano(); });
+$("#pianoReset").onclick=()=>{ if(confirm("Svuotare tutti i mesi del piano?")){ DB.piano.mesi={}; persist(); renderPiano(); } };
+
+/* lettura PDF / Word */
+const loadScript=src=>new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Impossibile caricare la libreria di lettura (serve la connessione internet).")); document.head.appendChild(s); });
+async function estraiTesto(file){
+  const n=file.name.toLowerCase(), buf=await file.arrayBuffer();
+  if(n.endsWith(".pdf")){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise, out=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      const tc=await (await pdf.getPage(p)).getTextContent(), rows=[];
+      tc.items.forEach(it=>{ if(!it.str||!it.str.trim()) return; const y=Math.round(it.transform[5]); let r=rows.find(r=>Math.abs(r.y-y)<3); if(!r){ r={y,it:[]}; rows.push(r); } r.it.push({x:it.transform[4],s:it.str}); });
+      rows.sort((a,b)=>b.y-a.y).forEach(r=>out.push(r.it.sort((a,b)=>a.x-b.x).map(i=>i.s).join(" ").replace(/\s+/g," ").trim()));
+      out.push("");
+    }
+    return out.join("\n");
+  }
+  if(n.endsWith(".docx")){ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"); return (await mammoth.extractRawText({arrayBuffer:buf})).value; }
+  throw new Error("Formato non supportato: usa PDF o .docx.");
+}
+function parsePiano(text){
+  const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
+  const mre=/^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b/i;
+  const sec={}; let cur=null;
+  lines.forEach(l=>{ const m=l.match(mre); if(m){ cur=MESI.findIndex(x=>x.toLowerCase()===m[1].toLowerCase())+1; (sec[cur]=sec[cur]||[]).push(l.slice(m[0].length).trim()); } else if(cur) sec[cur].push(l); });
+  const mesi={};
+  Object.keys(sec).forEach(k=>{
+    const txt=sec[k].join(" "); let args=[];
+    for(const m of txt.matchAll(/argoment[oi]\s*(?:n\.?°?|nn\.?)?\s*((?:\d{1,2}(?:\s*(?:,|;|e|\/)\s*)?)+)/gi)) args.push(...nums(m[1]));
+    if(!args.length){ const first=(sec[k][0]||"").replace(/\b20\d\d\b/g,"").trim(); if(first&&/^[\d\s,;e\/]+$/.test(first)) args=nums(first); }
+    let eserc=""; const sc=[...txt.matchAll(/scenari[oi]\s*(?:n\.?°?)?\s*((?:\d{1,2}(?:\s*(?:,|;|e)\s*)?)+)/gi)];
+    if(sc.length) eserc="Scenario "+[...new Set(sc.flatMap(m=>nums(m[1])))].join(", ");
+    else { const m=txt.match(/esercitazion[ei][^.;]{0,70}/i); if(m) eserc=m[0].trim(); }
+    if(args.length||eserc) mesi[k]={args:[...new Set(args)],eserc};
+  });
+  const cat={}; lines.forEach(l=>{ const m=l.match(/^(?:argomento\s*)?(\d{1,2})\s*[.\-–):]\s*(.{6,})$/i); if(m&&!mre.test(l)){ const n=+m[1]; if(n>0&&n<=60&&!cat[n]) cat[n]=m[2].trim(); } });
+  const ys={}; (text.match(/\b20\d\d\b/g)||[]).forEach(y=>ys[y]=(ys[y]||0)+1);
+  const anno=+(Object.entries(ys).sort((a,b)=>b[1]-a[1])[0]||[0])[0]||null;
+  return {mesi,cat,anno};
+}
+let PIANO_PROP=null;
+$("#pianoUp").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return; $("#upStato").textContent="Lettura in corso…"; $("#pianoRev").innerHTML="";
+  try{
+    const txt=await estraiTesto(f), r=parsePiano(txt); PIANO_PROP=r;
+    const nm=Object.keys(r.mesi).length;
+    $("#upStato").textContent=nm?`Letto: ${f.name}`:"";
+    if(!nm){ $("#pianoRev").innerHTML=`<div class="rev"><b>Non ho riconosciuto mesi e argomenti in questo file.</b><br>Succede con PDF scansionati o tabelle complesse. Mandami il file in chat con Claude e ti preparo il piano da importare (pulsante "Importa piano").<details style="margin-top:8px"><summary>Testo letto</summary><pre style="white-space:pre-wrap;max-height:240px;overflow:auto">${esc(txt.slice(0,6000))}</pre></details></div>`; return; }
+    const nuovi=Object.entries(r.cat).filter(([n])=>!catById(+n));
+    $("#pianoRev").innerHTML=`<div class="rev"><b>Ho trovato ${nm} mesi${r.anno?` (anno ${r.anno})`:""}.</b>
+      <table class="list" style="margin-top:6px"><tbody>${Object.keys(r.mesi).map(k=>`<tr><td style="width:100px">${MESI[k-1]}</td><td>Argomenti: ${r.mesi[k].args.join(", ")||"–"}</td><td>${esc(r.mesi[k].eserc||"")}</td></tr>`).join("")}</tbody></table>
+      ${nuovi.length?`<div style="margin-top:6px"><b>Nuovi argomenti riconosciuti:</b> ${nuovi.map(([n,t])=>`${n} – ${esc(t.slice(0,60))}`).join("; ")}</div>`:""}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="pianoApplica">Applica al piano</button><button class="btn" id="pianoAnnulla">Annulla</button></div>
+      <details style="margin-top:8px"><summary>Testo letto dal file</summary><pre style="white-space:pre-wrap;max-height:240px;overflow:auto">${esc(txt.slice(0,6000))}</pre></details></div>`;
+    $("#pianoApplica").onclick=()=>{
+      Object.assign(DB.piano.mesi,PIANO_PROP.mesi); if(PIANO_PROP.anno) DB.piano.anno=PIANO_PROP.anno;
+      Object.entries(PIANO_PROP.cat).forEach(([n,t])=>{ n=+n; if(!catById(n)) DB.catalogo.push({n,titolo:t,arg:`Argomento ${n}: ${t}`,odg:`**Argomento ${n}**. **${t}**`,lib:autoLib(t)}); });
+      persist(); $("#pianoRev").innerHTML=""; renderPiano();
+    };
+    $("#pianoAnnulla").onclick=()=>$("#pianoRev").innerHTML="";
+  }catch(err){ $("#upStato").textContent=""; $("#pianoRev").innerHTML=`<div class="rev">${esc(err.message||err)}</div>`; }
+  e.target.value="";
+};
+
+/* ===== argomenti e scenari ===== */
+function renderCatalogo(){
+  $("#catList").innerHTML=DB.catalogo.slice().sort((a,b)=>a.n-b.n).map(c=>`<div class="item">
+    <div class="row"><div style="flex:0 0 90px"><label>N°</label><input type="number" data-cat="${c.n}" data-cf="n" value="${c.n}"></div><div><label>Titolo breve</label><input type="text" data-cat="${c.n}" data-cf="titolo" value="${esc(c.titolo)}"></div></div>
+    <label>Titolo nella colonna "Argomenti"</label><input type="text" data-cat="${c.n}" data-cf="arg" value="${esc(c.arg||"")}">
+    <label>Testo nell'ordine del giorno</label><textarea data-cat="${c.n}" data-cf="odg" rows="3">${esc(c.odg)}</textarea>
+    <label>Testi automatici da usare</label>
+    <div class="chips">${LIBKEYS.map(k=>`<button class="chip sm ${(c.lib||[]).includes(k)?"on":""}" data-catlib="${c.n}|${k}">${esc(LIB[k].t)}</button>`).join("")}</div>
+    <div class="tools"><button class="btn sm danger" data-catdel="${c.n}">Elimina</button></div></div>`).join("")||`<div class="hint">Nessun argomento.</div>`;
+}
+$("#catList").addEventListener("change",e=>{
+  const t=e.target; if(!t.dataset.cat) return; const c=catById(+t.dataset.cat); if(!c) return;
+  if(t.dataset.cf==="n"){ const nn=+t.value; if(DB.catalogo.some(x=>x!==c&&x.n===nn)){ alert("Esiste già un argomento con questo numero."); t.value=c.n; return; } c.n=nn; renderCatalogo(); }
+  else c[t.dataset.cf]=t.value;
+  persist();
+});
+$("#catList").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.catdel&&confirm("Eliminare l'argomento?")){ DB.catalogo=DB.catalogo.filter(x=>x.n!==+b.dataset.catdel); persist(); renderCatalogo(); }
+  if(b.dataset.catlib){ const [n,k]=b.dataset.catlib.split("|"); const c=catById(+n); c.lib=c.lib||[]; const i=c.lib.indexOf(k); if(i>=0) c.lib.splice(i,1); else c.lib.push(k); persist(); renderCatalogo(); }
+});
+$("#catAdd").onclick=()=>{ const n=DB.catalogo.reduce((m,c)=>Math.max(m,c.n),0)+1; DB.catalogo.push({n,titolo:"",arg:"",odg:`**Argomento ${n}**. `,lib:[]}); persist(); renderCatalogo(); };
+function renderScenari(){
+  $("#scenList").innerHTML=DB.scenari.slice().sort((a,b)=>a.n-b.n).map(s=>`<div class="item row"><div style="flex:0 0 90px"><input type="number" data-sc="${s.n}" data-sf="n" value="${s.n}"></div><div><input type="text" data-sc="${s.n}" data-sf="nome" value="${esc(s.nome)}"></div><div style="flex:0 0 auto"><button class="btn sm danger" data-scdel="${s.n}">Elimina</button></div></div>`).join("");
+}
+$("#scenList").addEventListener("change",e=>{ const t=e.target; if(!t.dataset.sc) return; const s=DB.scenari.find(x=>x.n===+t.dataset.sc); if(!s) return; if(t.dataset.sf==="n"){ const nn=+t.value; if(DB.scenari.some(x=>x!==s&&x.n===nn)){ alert("Numero già usato."); t.value=s.n; return; } s.n=nn; } else s.nome=t.value; persist(); renderScenari(); });
+$("#scenList").addEventListener("click",e=>{ const b=e.target.closest("[data-scdel]"); if(b&&confirm("Eliminare lo scenario?")){ DB.scenari=DB.scenari.filter(x=>x.n!==+b.dataset.scdel); persist(); renderScenari(); } });
+$("#scenAdd").onclick=()=>{ const n=DB.scenari.reduce((m,s)=>Math.max(m,s.n),0)+1; DB.scenari.push({n,nome:""}); persist(); renderScenari(); };
+
+/* ===== archivio ===== */
+function renderArchivio(){
+  if(!DB.archivio.length){ $("#arcList").innerHTML=`<div class="hint">Nessun documento salvato. Usa "Salva in archivio" nella scheda Verbale.</div>`; return; }
+  $("#arcList").innerHTML=`<div style="overflow:auto"><table class="list"><thead><tr><th>Data</th><th>N.</th><th>Tipo</th><th>Cantiere</th><th></th></tr></thead><tbody>`+DB.archivio.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")).map(a=>`<tr><td>${fmtData(a.data)}</td><td>${esc(a.numero)}</td><td>${esc(TIPI[a.tipo]?.label||a.tipo)}</td><td>${esc(a.cantiere)}</td><td style="white-space:nowrap"><button class="btn sm" data-aprendi="${a.id}">Apri</button> <button class="btn sm primary" data-astampa="${a.id}">Stampa</button> <button class="btn sm" data-adup="${a.id}">Duplica</button> <button class="btn sm danger" data-adel="${a.id}">Elimina</button></td></tr>`).join("")+`</tbody></table></div>`;
+}
+$("#arcList").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+  if(d.aprendi){ S=JSON.parse(JSON.stringify(DB.archivio.find(a=>a.id===d.aprendi))); showTab("verbale"); persist(); }
+  if(d.astampa) stampa(DB.archivio.find(a=>a.id===d.astampa));
+  if(d.adup){ const c=JSON.parse(JSON.stringify(DB.archivio.find(a=>a.id===d.adup))); c.id=uid(); c.data=oggi(); c.mese=+c.data.slice(5,7); c.anno=+c.data.slice(0,4); c.numero=numeroProposto(c); S=c; showTab("verbale"); persist(); }
+  if(d.adel&&confirm("Eliminare questo documento dall'archivio?")){ DB.archivio=DB.archivio.filter(a=>a.id!==d.adel); persist(); renderArchivio(); }
+});
+
+/* ===== backup ===== */
+$("#bkExp").onclick=()=>{ DB.draft=S; scarica("verbali_riunioni_backup.json",DB); };
+$("#bkFile").onchange=e=>leggiFile(e.target,d=>{ if(!d.catalogo||!d.piano){ alert("Non sembra un backup di questa pagina."); return; } if(!confirm("Il backup sostituirà i dati attuali. Continuare?")) return; DB=Object.assign(defaultDB(),d); S=DB.draft||nuovoDoc("mensile"); persist(); showTab("verbale"); });
+
+/* ===== avvio ===== */
+DB.settings.conoscenza=fixCons(DB.settings.conoscenza);
+S=DB.draft?Object.assign(nuovoDoc("mensile"),DB.draft):nuovoDoc("mensile");
+S.conoscenza=fixCons(S.conoscenza);
+renderAll(); stato("pronto");
+</script>
+</body>
+</html>
