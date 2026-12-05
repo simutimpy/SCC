@@ -205,7 +205,7 @@ table.list td,table.list th{padding:6px;border-bottom:1px solid var(--line);text
       <label>Eventuali punti di miglioramento</label>
       <textarea data-k="miglioramenti" rows="2"></textarea>
       <label>Analisi e valutazione performances</label>
-      <textarea data-k="analisi" rows="3"></textarea>
+      <textarea data-k="analisi" rows="3" placeholder="Valutare il livello di addestramento della squadra di emergenza: conoscenza delle procedure di sito, familiarità con i DPI, familiarità con i dispositivi di risposta (estintori, kit antinquinamento…), tempistiche di risposta."></textarea>
       <label>Conclusioni</label>
       <textarea data-k="conclusioni" rows="3"></textarea>
     </div>
@@ -501,6 +501,47 @@ const AUTOLIB=[[/trabattell/i,"trabattello"],[/caduta in piano|inciamp/i,"caduta
 function autoLib(t){ const r=[]; AUTOLIB.forEach(([re,k])=>{ if(re.test(t)&&!r.includes(k)) r.push(k); }); return r.slice(0,3); }
 
 /* ===== dati ===== */
+const EXTRA_CAT=[
+ [1,"Gestione emergenze, piani di emergenza e ruolo di emergenza","pro-sg-hse-033-eni spa UPS DICS; pro-sg-hse-003 All_G/All_F/All_I; opi-sg-hse-008-DICS-e&p; pro-sg-hse-041-DICS-e&p All_A; Piano Emergenza Sanitaria pro-sg-hse-034",["emerg"]],
+ [2,"Schede di sicurezza – presidi sanitari","pro-sg-hse-017-eni spa UPS DICS; opi-sg-hse-009-eni-spa-nr-DICS; opi-sg-hse-010-eni-spa-UPS-DICS",["sds"]],
+ [5,"Rifiuti – Environmental Golden Rules","pro-sg-hse-012-eni-spa-UPS-DIC; pro-sg-hse-015-DICS-e&p",[]],
+ [7,"Infortuni, incidenti, near-miss, Card HSE","pro-sg-hse-022-eni-spa-UPS-DICS; opi-sg-hse-069-eni-spa-UPS-DICS",[]],
+ [8,"Movimentazione carichi","pro-sg-hse-040-DICS-e&p; opi-sg-hse-008-DICS-e&p; opi-sg-hse-031-DICS-e&p; opi-sg-hse-038-DICS-e&p",["sollevamenti"]],
+ [10,"Lavori in quota","opi-sg-hse-044-eni-spa-UPS-DICS",["quota"]],
+ [11,"Macchine e attrezzature di lavoro","pro-sg-hse-023-eni-spa-nr-DICS; opi-sg-hse-034-eni-spa-UPS-DICS",[]],
+ [12,"Radioprotezione","opi-sg-hse-085-eni-spa-UPS-DICS; opi-sg-hse-035-eni-spa-nr-DICS; pro-sg-hse-039-eni-spa-nr-DICS (Tenorm)",[]],
+ [13,"Aspetti ambientali","rel-sg-hse-002/003/004/005-eni spa UPS DICS_OPCS; opi-sg-hse-029-eni spa UPS DICS",[]],
+ [14,"Controllo operativo ambientale – Condizioni HSE","pro-sg-hse-011-eni-spa-nr-DICS; pro-sg-hse-014; pro-sg-hse-015-DICS-e&p; opi-sg-hse-002-eni-spa-nr-DICS",[]],
+ [15,"Valutazione dei rischi","DVR ed esiti delle valutazioni dei rischi specifici del luogo di lavoro; studi per l’individuazione dei SECE (onshore)",[]],
+ [16,"Documentazione SGI","man-sg-hse-001-eni-spa-nr-DICS; pro-sg-hse-021-eni-spa-nr-DICS; pro-sg-hse-010-eni-spa-nr-DICS; pro-sg-hse-041-eni-spa-nr-DICS",[]],
+ [17,"Sicurezza di processo (Process Safety)","opi-sg-hse-071-eni-spa-UPS-DICS (Lockout/Tagout); opi-sg-hse-036-DICS-e&p; PSF; MOC pro-sg-hse-018-eni-spa-nr-DICS; opi-sg-hse-072",["psf"]],
+ [18,"Carico/scarico da pensilina – Merci pericolose ADR","opi-sg-hse-032-DICS-e&p; opi-sg-hse-030-eni-spa-UPS-DICS",[]],
+ [19,"Gestione delle anomalie su piattaforme – invio personale off-shore (solo offshore)","opi-sg-hse-042; opi-sg-hse-040; opi-sg-hse-005; opi-sg-hse-089",[]],
+ [20,"Emergenza ambientale","pro-sg-hse-031-DICS-e&p; pro-sg-hse-032-eni spa UPS DICS; pro-sg-hse-016-eni-spa-UPS-DICS",[]],
+ [21,"Utilizzo reagenti per analisi","opi-sg-hse-098-eni-spa-UPS-DICS",[]],
+ [22,"Salute e sicurezza nei lavori con presenza di FAV","opi-sg-hse-086-eni spa UPS DICS",[]],
+ [23,"Simultaneous Operations (SIMOPS) – PSSR","opi-sg-hse-073-eni-spa-UPS-DIC; opi-sg-hse-088-eni-spa-UPS-DICS",["coordimprese"]],
+ [24,"Briefing di sicurezza HSE","pro-sg-hse-003-eni spa UPS DICS All_G/All_F/All_I; piani di emergenza sito specifici; Videobriefing",[]]
+];
+const SCEN_DEF=[[1,"Utilizzo mezzi di protezione e rianimazione (autorespiratori)"],[2,"Utilizzo mezzi estinguenti"],[3,"Utilizzo impianto antincendio fisso"],[4,"Manipolazioni / stoccaggio sostanze chimiche"],[5,"Ferimento di un operatore (primo soccorso, infortunio)"],[6,"Upset di impianto (rottura componenti, malfunzionamenti, manovre errate)"],[7,"Problemi di controllo eruzione"],[8,"Pit Drill in perforazione o in manovra"],[9,"Presenza H2S e/o miscele esplosive e/o sostanze asfissianti"],[10,"Rottura di condotta durante scavo (ambienti sospetti di inquinamento o confinati)"],[11,"Sversamento di sostanze pericolose/inquinanti/asfissianti"],[12,"Esercitazione integrata (A) – fuoriuscita di liquidi nel carico autocisterna con incendio"],[13,"Esercitazione integrata (B) – sversamento con infortunio operatore"],[14,"Esercitazione integrata (C) – incidente in appontaggio elicottero"],[15,"Esercitazione integrata (D) – emergenza in impianto con incendio o rilascio criogenico (scenari 2 e 5, evacuazione)"],[16,"Gestione merci pericolose"],[17,"Uomo a mare"],[18,"Recupero idrocarburi da casing morto"],[19,"Prova in bianco dell’impianto antincendio elisuperficie"],[20,"Evacuazione"],[21,"Emergenza sanitaria a carattere pandemico"]].map(([n,nome])=>({n,nome}));
+const PIANO_DEF={anno:2026,mesi:{
+ "1":{args:[1,20,25],eserc:"Scenario 1, 2"},
+ "2":{args:[4,24,25],eserc:"Scenario 2, 4, 11"},
+ "3":{args:[5,13,20],eserc:"Scenario 2, 15 (fuori dal normale orario di lavoro), 21"},
+ "4":{args:[8,16,1],eserc:"Scenario 2, 13"},
+ "5":{args:[11,15,24],eserc:"Scenario 2, 10"},
+ "6":{args:[2,18,25],eserc:"Scenario 2, 12"},
+ "7":{args:[10,7,1],eserc:"Scenario 2, 5"},
+ "8":{args:[4,6,25],eserc:"Scenario 2, 15 (scenario NATECH)"},
+ "9":{args:[17,23,24],eserc:"Scenario 2, 6"},
+ "10":{args:[14,24,1],eserc:"Scenario 2, 11"},
+ "11":{args:[3,9,25],eserc:"Scenario 2, 20 (scenario NATECH)"},
+ "12":{args:[12,22,24],eserc:"Scenario 2, 4, 16"}}};
+function fin(db){
+  EXTRA_CAT.forEach(([n,t,r,lib])=>{ if(!db.catalogo.some(x=>x.n===n)) db.catalogo.push({n,titolo:t,arg:`Argomento ${n}: ${t}`,odg:`**Argomento ${n}**. **${t}**${r?` (${r})`:""}`,lib}); });
+  if(!db.pianoV){ db.piano=JSON.parse(JSON.stringify(PIANO_DEF)); db.scenari=SCEN_DEF.map(x=>({...x})); db.pianoV=2; }
+  return db;
+}
 function defaultDB(){return{
   settings:{homeUrl:"",cantiere:"CENTRALE GAS CASALBORSETTI",cantiereCoord:"CENTRALE GAS CASALBORSETTI-Cantiere Revamping",redatto:"Tuzzetti Graziano",emesso:"Sciaulino Massimo – Pizzardi Antonio",conoscenza:"SIC Ciarapica Alunni Costanza\nRSPP Gaj Alessandro\nD.R. Sciaulino Massimo\nV.D.R. Pizzardi Antonio"},
   catalogo:[
@@ -521,9 +562,9 @@ function load(){
       if(k===KEY1){ db.draft=null; }
       db.catalogo.forEach(c=>{ if(!c.lib) c.lib=autoLib(c.titolo); });
       defaultDB().catalogo.forEach(c=>{ if(!db.catalogo.some(x=>x.n===c.n)) db.catalogo.push(c); });
-      return db; } }catch(e){ console.error(e); }
+      return fin(db); } }catch(e){ console.error(e); }
   }
-  return def;
+  return fin(def);
 }
 function fixCons(t){ t=t||""; if(/V\.?D\.?R\./i.test(t)) return t; const l=t.split("\n"); const i=l.findIndex(x=>/^D\.R\./.test(x.trim())); if(i>=0) l.splice(i+1,0,"V.D.R. Pizzardi Antonio"); else l.push("V.D.R. Pizzardi Antonio"); return l.join("\n"); }
 let DB=load(), S=null, saveTimer=null;
@@ -570,10 +611,10 @@ function fasiEsercitazione(){
   let t="Prima di avviare la simulazione dello stato di emergenza, si è tenuto un briefing iniziale per illustrare le modalità di svolgimento della prova e definirne le finalità. L’obiettivo è stato sensibilizzare tutto il personale presente al rigoroso rispetto delle procedure e delle istruzioni operative per la tutela della salute, della sicurezza delle persone e dell’ambiente.";
   if(!sc.length) return t+"\n\n**Scenario**: [selezionare lo scenario]";
   sc.forEach(s=>{
-    if(s.n===26){
-      t+="\n\n**Scenario 26: Evacuazione del sito per condizioni meteo avverse**\nDescrizione dell’evento: è stata simulata l’evacuazione della Centrale a causa del parziale allagamento del sito, conseguente alla diramazione di un’allerta per condizioni meteorologiche avverse.\nCronologia degli eventi:\n• Ore 11:01: il Coordinatore dell’Emergenza dà disposizione all’operatore interno di attivare l’allarme generale.\n• Ore 11:03: tutto il personale presente all’interno del sito interrompe immediatamente le attività in corso e provvede alla messa in sicurezza delle proprie attrezzature e dei mezzi.\n• Ore 11:08: il personale raggiunge il Punto di Riunione, gira la propria T-Card nell’apposita rastrelliera e attende disposizioni dal Referente di Sito (Coordinatore dell’Emergenza).\n• Ore 11:12: viene effettuato l’appello: dal confronto con il registro presenze risultano mancanti 2 persone.\n• Ore 11:15: il Coordinatore dell’Emergenza contatta via radio la Sala Controllo per far diramare l’ordine di evacuazione tramite sistema interfonico.\n• Ore 11:17: si simula il malfunzionamento del sistema interfonico (condizione di stress operativo); la Sala Controllo informa il Coordinatore, che incarica la Squadra di Emergenza di effettuare un giro di ricognizione in impianto per rintracciare i due dispersi.\n• Ore 11:20: la Squadra di Emergenza individua le due persone mancanti all’interno del capannone (che non avevano percepito l’allarme acustico né le segnalazioni ottiche), le informa dell’emergenza in corso e le accompagna al Punto di Riunione.\n• Ore 11:25: ricomposto l’intero organico, il Responsabile di Sito impartisce a voce l’ordine di evacuazione generale e verifica il completo deflusso del personale verso il cancello principale.\nMessa in sicurezza dell’impianto: contestualmente all’esodo l’impianto viene posto in sicurezza attivando il blocco di emergenza (ESD) da Sala Controllo tramite DCS, con depressurizzazione delle linee e scarico in blow-down.\nDebriefing finale: l’esercitazione si è conclusa con un debriefing rivolto a tutto il personale, richiamando i ruoli di emergenza, la corretta gestione delle T-Card di Centrale e le norme comportamentali in caso di calamità naturali (es. inondazioni, precipitazioni di forte intensità, maremoto a seguito di sisma), mantenendo la calma ed evitando situazioni di panico. È stata riepilogata la procedura prevista se il Referente di Sito viene preallertato dal Referente Eni per il Dipartimento della Protezione Civile (DPC): 1. confermare la ricezione della comunicazione; 2. coordinarsi con il Responsabile di Sito e con il DICS (Unità ERM – Titolare del DICS e Unità SICS); 3. attivare, se necessario, il Piano di Emergenza per il livello di allerta indicato; 4. mantenere un contatto costante con il Responsabile di Sito e con l’unità ERM; 5. comunicare l’eventuale revoca dello stato di allerta o il cessato allarme.";
+    if(s.n===20){
+      t+="\n\n**Scenario 20: Evacuazione (scenario NATECH – evacuazione del sito per condizioni meteo avverse)**\nDescrizione dell’evento: è stata simulata l’evacuazione della Centrale a causa del parziale allagamento del sito, conseguente alla diramazione di un’allerta per condizioni meteorologiche avverse.\nCronologia degli eventi:\n• Ore 11:01: il Coordinatore dell’Emergenza dà disposizione all’operatore interno di attivare l’allarme generale.\n• Ore 11:03: tutto il personale presente all’interno del sito interrompe immediatamente le attività in corso e provvede alla messa in sicurezza delle proprie attrezzature e dei mezzi.\n• Ore 11:08: il personale raggiunge il Punto di Riunione, gira la propria T-Card nell’apposita rastrelliera e attende disposizioni dal Referente di Sito (Coordinatore dell’Emergenza).\n• Ore 11:12: viene effettuato l’appello: dal confronto con il registro presenze risultano mancanti 2 persone.\n• Ore 11:15: il Coordinatore dell’Emergenza contatta via radio la Sala Controllo per far diramare l’ordine di evacuazione tramite sistema interfonico.\n• Ore 11:17: si simula il malfunzionamento del sistema interfonico (condizione di stress operativo); la Sala Controllo informa il Coordinatore, che incarica la Squadra di Emergenza di effettuare un giro di ricognizione in impianto per rintracciare i due dispersi.\n• Ore 11:20: la Squadra di Emergenza individua le due persone mancanti all’interno del capannone (che non avevano percepito l’allarme acustico né le segnalazioni ottiche), le informa dell’emergenza in corso e le accompagna al Punto di Riunione.\n• Ore 11:25: ricomposto l’intero organico, il Responsabile di Sito impartisce a voce l’ordine di evacuazione generale e verifica il completo deflusso del personale verso il cancello principale.\nMessa in sicurezza dell’impianto: contestualmente all’esodo l’impianto viene posto in sicurezza attivando il blocco di emergenza (ESD) da Sala Controllo tramite DCS, con depressurizzazione delle linee e scarico in blow-down.\nDebriefing finale: l’esercitazione si è conclusa con un debriefing rivolto a tutto il personale, richiamando i ruoli di emergenza, la corretta gestione delle T-Card di Centrale e le norme comportamentali in caso di calamità naturali (es. inondazioni, precipitazioni di forte intensità, maremoto a seguito di sisma), mantenendo la calma ed evitando situazioni di panico. È stata riepilogata la procedura prevista se il Referente di Sito viene preallertato dal Referente Eni per il Dipartimento della Protezione Civile (DPC): 1. confermare la ricezione della comunicazione; 2. coordinarsi con il Responsabile di Sito e con il DICS (Unità ERM – Titolare del DICS e Unità SICS); 3. attivare, se necessario, il Piano di Emergenza per il livello di allerta indicato; 4. mantenere un contatto costante con il Responsabile di Sito e con l’unità ERM; 5. comunicare l’eventuale revoca dello stato di allerta o il cessato allarme.";
     } else if(s.n===2){
-      t+="\n\n**Scenario n. "+s.n+": Prova funzionale sistema antincendio**\nÈ stata eseguita la prova di funzionamento dell’idrante n. [__] mediante l’impiego dell’apposita manichetta. Durante il test è stato verificato il corretto avviamento della pompa elettrica principale; successivamente, simulando l’arresto di quest’ultima, è stata accertata la regolare partenza in automatico della motopompa diesel di emergenza.";
+      t+="\n\n**Scenario n. "+s.n+": Utilizzo mezzi estinguenti – prova funzionale sistema antincendio**\nÈ stata eseguita la prova di funzionamento dell’idrante n. [__] mediante l’impiego dell’apposita manichetta. Durante il test è stato verificato il corretto avviamento della pompa elettrica principale; successivamente, simulando l’arresto di quest’ultima, è stata accertata la regolare partenza in automatico della motopompa diesel di emergenza.";
     } else {
       t+="\n\n**Scenario n."+s.n+" – "+s.nome+"**\nDescrizione dell’evento simulato: [descrivere l’evento].\nCronologia:";
       let fasi;
@@ -618,7 +659,10 @@ function numeroProposto(v){
 function caricaDaPiano(v){
   const rec=DB.piano.mesi[String(v.mese)]; const items=(rec?.args||[]).map(catById).filter(Boolean);
   v.odg=items.map(c=>c.odg); v.argomenti=items.map(c=>({arg:testoCatalogo(c),azioni:"",oss:""}));
-  v._mancanti=(rec?.args||[]).filter(n=>!catById(n)); v.numero=numeroProposto(v);
+  v._mancanti=(rec?.args||[]).filter(n=>!catById(n));
+  const haSwa=items.some(c=>(c.lib&&c.lib.length?c.lib:autoLib(c.titolo)).includes("swa"));
+  if(!haSwa){ v.odg.push("**Stop Work Authority**: principio, applicazioni e promozione dell’utilizzo da parte del personale Eni e contrattista"); v.argomenti.push({arg:testoTema("swa"),azioni:"",oss:""}); }
+  v.numero=numeroProposto(v);
 }
 function caricaEserDaPiano(v,silent){
   const rec=DB.piano.mesi[String(v.mese)]; const ids=nums(rec?.eserc||"").filter(n=>DB.scenari.some(s=>s.n===n));
