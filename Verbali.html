@@ -8,8 +8,7 @@
 :root{--ink:#1f2937;--muted:#6b7280;--line:#cbd5e1;--accent:#0f5fa8;--danger:#b91c1c;--warn:#b45309}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);font-size:14px;min-height:100vh;
-  background:linear-gradient(160deg,#0b3c78 0%,#1565c0 45%,#42a5f5 100%) fixed;display:flex;flex-direction:column}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);font-size:14px;min-height:100vh;background:linear-gradient(160deg,#062b57 0%,#0b3c78 45%,#1e5aa8 100%) fixed;display:flex;flex-direction:column;}
 h1{font-size:18px;margin:0;color:#fff}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -17,7 +16,6 @@ button{cursor:pointer}
 .home{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);display:grid;place-items:center;padding:0}
 .home:hover{background:rgba(255,255,255,.25)}
 .home svg{width:22px;height:22px;fill:#fff}
-.badge{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--muted)}
 .topbar .badge{color:#cfe3ff;border-color:rgba(255,255,255,.35)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 .tab{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;padding:6px 12px;border-radius:8px}
@@ -96,7 +94,6 @@ table.list td,table.list th{padding:6px;border-bottom:1px solid var(--line);text
 <div class="topbar">
   <button class="home" id="btnHome" title="Torna all'app" aria-label="Torna all'app"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3L12 3z"/></svg></button>
   <h1>Verbali Riunioni HSE</h1>
-  <span class="badge" id="statoSalv">pronto</span>
   <div class="tabs" id="tabs">
     <button class="tab on" data-tab="verbale">Verbale</button>
     <button class="tab" data-tab="piano">Piano annuale</button>
@@ -632,13 +629,13 @@ function scenTxt(){ return (S.scenari||[]).map(n=>DB.scenari.find(x=>x.n===n)).f
 /* ===== modello ===== */
 function nuovoDoc(tipo){
   const iso=oggi();
-  const v={id:uid(),tipo:"mensile",data:iso,numero:"",cantiere:"",straord:0,incidente:"NO",livello:1,odg:[],ditte:"",righe:22,temi:[],argomenti:[],azioniPrec:"",stato:"",note:"",oraInizio:"",oraFine:"",mostraDurata:false,redatto:DB.settings.redatto,emesso:DB.settings.emesso,conoscenza:DB.settings.conoscenza,mese:+iso.slice(5,7),anno:+iso.slice(0,4),scopo:SCOPO_DEF,scenari:[],scenarioTxt:"",descrizione:"",ultima:"",problemi:"-",miglioramenti:"-",analisi:"",conclusioni:""};
+  const v={id:uid(),tipo:"mensile",data:iso,numero:"",cantiere:"",straord:1,incidente:"SI",livello:1,odg:[],ditte:"",righe:55,temi:[],argomenti:[],azioniPrec:"",stato:"",note:"",oraInizio:"",oraFine:"",mostraDurata:false,redatto:DB.settings.redatto,emesso:DB.settings.emesso,conoscenza:DB.settings.conoscenza,mese:+iso.slice(5,7),anno:+iso.slice(0,4),scopo:SCOPO_DEF,scenari:[],scenarioTxt:"",descrizione:"",ultima:"",problemi:"-",miglioramenti:"-",analisi:"",conclusioni:""};
   return applyTipo(v,tipo);
 }
 function applyTipo(v,tipo){
   v.tipo=tipo; const st=DB.settings;
   v.cantiere=(tipo==="coordinamento"||tipo==="coordimprese")?st.cantiereCoord:st.cantiere;
-  v.straord=tipo==="libera"?1:(TIPI[tipo].ord?0:1);
+  v.straord=1;
   v.mostraDurata=tipo==="sollevamenti"; v._mancanti=[];
   const presets={psf:["psf1","psf2","psf3"],vizi:["compiacenza","swa"],ssd:["housekeeping"],coordinamento:["coord"],coordimprese:["coordimprese"],spazi:["spazi","swa"],quota:["quota","swa"],sollevamenti:["sollevamenti","swa"],libera:[]};
   const odgFissi={
@@ -834,12 +831,8 @@ $("#btnStampa").onclick=()=>stampa(S);
 $("#btnWord").onclick=()=>scaricaWord(S);
 $("#btnNuovo").onclick=()=>{ if(confirm("Iniziare un nuovo documento? Quello attuale non salvato andrà perso.")){ S=nuovoDoc(S.tipo); renderAll(); persist(); } };
 $("#btnSalva").onclick=()=>{ const c=JSON.parse(JSON.stringify(S)); c.salvato=new Date().toISOString(); const i=DB.archivio.findIndex(a=>a.id===c.id); if(i>=0) DB.archivio[i]=c; else DB.archivio.unshift(c); persist(); stato("salvato in archivio"); };
-$("#btnHome").onclick=()=>{
-  let u=(DB.settings.homeUrl||"").trim();
-  if(!u){ u=(prompt("Indirizzo dell'app a cui tornare (es. la pagina Home di Power Apps):")||"").trim(); if(!u) return; DB.settings.homeUrl=u; persist(); }
-  location.href=u;
-};
-
+function goExternalHome(){window.location.href="https://apps.powerapps.com/play/e/default-c16e514b-893e-4a01-9a30-b8fef514a650/a/7d09e9b8-80d7-4289-8177-315e883dc6f0?tenantId=c16e514b-893e-4a01-9a30-b8fef514a650&hint=83de810f-aed1-424e-9508-763f8c564cd6&sourcetime=1791037994763&screen=Home_pc";}
+$("#btnHome").onclick = goExternalHome;
 /* ===== tab ===== */
 $("#tabs").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(b) showTab(b.dataset.tab); };
 function showTab(t){
