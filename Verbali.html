@@ -661,12 +661,20 @@ function testoCatalogo(c){
   if(!libs.length) return head+testoTema(c.titolo).split("\n").slice(1).join("\n");
   return head+libs.map(k=>(libs.length>1?`**${LIB[k].t}**\n`:"")+LIB[k].p.join("\n")).join("\n");
 }
-function genera(silent){
-  if(!silent && S.argomenti.some(a=>a.azioni||a.oss||a.arg) && !confirm("Il testo attuale degli argomenti verrà sostituito. Continuare?")) return;
-  S.argomenti=S.temi.map(k=>({arg:testoTema(k),azioni:"",oss:""}));
-  if(!S.odg.some(x=>x.trim())) S.odg=S.temi.map(odgTema);
-  if(!silent){ renderAll(); persist(); }
+function sincronizza(){
+  S.odgAuto=S.odgAuto||[]; S.argAuto=S.argAuto||[];
+  const sel=S.temi.map(k=>({k,o:odgTema(k),a:testoTema(k).split("\n")[0],t:(LIB[k]?LIB[k].t:k).toLowerCase().replace(/\*\*/g,"")}));
+  const oSel=new Set(sel.map(x=>x.o)), aSel=new Set(sel.map(x=>x.a));
+  S.odg=S.odg.filter(x=>!(S.odgAuto.includes(x)&&!oSel.has(x)));
+  S.argomenti=S.argomenti.filter(r=>{ const key=r.arg.split("\n")[0]; return !(S.argAuto.includes(key)&&!aSel.has(key)&&!r.azioni&&!r.oss); });
+  S.odgAuto=S.odgAuto.filter(x=>oSel.has(x)); S.argAuto=S.argAuto.filter(x=>aSel.has(x));
+  sel.forEach(x=>{
+    const tt=x.t.slice(0,22);
+    if(!(S.odgDone||[]).includes(x.k) && !S.odg.some(o=>o.toLowerCase().replace(/\*\*/g,"").includes(tt))){ S.odg.push(x.o); S.odgAuto.push(x.o); }
+    if(!S.argomenti.some(r=>r.arg.split("\n")[0]===x.a) && !((x.k==="swa"||x.k==="swa2") && S.argomenti.some(r=>/stop work authority/i.test(r.arg)))){ S.argomenti.push({arg:testoTema(x.k),azioni:"",oss:""}); S.argAuto.push(x.a); }
+  });
 }
+function genera(){ sincronizza(); renderOdg(); renderArg(); renderTemi(); touch(); }
 function promptTesto(){
   const lista=S.temi.map(k=>"- "+(LIB[k]?LIB[k].t+(LIB[k].r?" ("+LIB[k].r+")":""):k)).join("\n");
   return `Scrivi in italiano, in forma di verbale, il testo da inserire nella colonna "Argomenti" di un Verbale di Riunione HSE (Eni DICS – ${S.cantiere}).\nTipo di riunione: ${TIPI[S.tipo].label}.\nArgomenti da trattare:\n${lista||"- (da indicare)"}\n\nPer ogni argomento scrivi 1-2 paragrafi al passato ("sono stati illustrati…", "è stato richiamato…") con finalità, rischi, misure di prevenzione e comportamenti attesi. Cita norme o procedure solo se sei certo. Non inventare numeri di procedura, nomi, date o orari. Tono tecnico e sintetico, massimo 150 parole per argomento.`;
@@ -700,7 +708,7 @@ function nuovoDoc(tipo){
   return applyTipo(v,tipo);
 }
 function applyTipo(v,tipo){
-  v.tipo=tipo; const st=DB.settings;
+  v.tipo=tipo; v.temi=[]; v.odgAuto=[]; v.argAuto=[]; v.odgDone=[]; const st=DB.settings;
   v.cantiere=(tipo==="coordinamento"||tipo==="coordimprese"||tipo==="plecoord")?st.cantiereCoord:st.cantiere;
   v.straord=1; v.incidente="SI";
   v.mostraDurata=(tipo==="sollevamenti"||tipo==="sollcoord"||tipo==="plecoord"); v._mancanti=[];
@@ -713,10 +721,12 @@ function applyTipo(v,tipo){
   if(tipo==="mensile"){ caricaDaPiano(v); }
   else if(tipo==="esercitazione"){ v.numero=numeroProposto(v); v.argomenti=[]; v.odg=[]; v.temi=[]; caricaEserDaPiano(v,true); }
   else { v.temi=(presets[tipo]||[]).slice(); v.odg=(odgFissi[tipo]||[]).slice(); const tmp=v; tmp.argomenti=[]; v.argomenti=v.temi.map(k=>({arg:testoTema(k),azioni:"",oss:""})); if(!v.odg.length) v.odg=v.temi.map(odgTema); v.numero=numeroProposto(v); }
+  const _fin=()=>{ v.argAuto=v.temi.map(k=>testoTema(k).split("\n")[0]).filter(key=>v.argomenti.some(a=>a.arg.split("\n")[0]===key)); v.odgAuto=v.temi.map(odgTema).filter(o=>v.odg.includes(o)); v.odgDone=v.temi.filter(k=>!v.odg.includes(odgTema(k))); };
   if(tipo!=="esercitazione" && !v.temi.includes("swa") && !v.temi.includes("swa2")){
     v.temi.push("swa");
     if(tipo!=="mensile"){ v.argomenti.push({arg:testoTema("swa"),azioni:"",oss:""}); if(!v.odg.some(x=>/stop work authority/i.test(x))) v.odg.push(odgTema("swa")); }
   }
+  _fin();
   return v;
 }
 function numeroProposto(v){
@@ -871,8 +881,8 @@ document.addEventListener("change",e=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
   if(d.tipo){ S=applyTipo(S,d.tipo); renderAll(); persist(); }
-  if(d.tema){ const i=S.temi.indexOf(d.tema); if(i>=0) S.temi.splice(i,1); else S.temi.push(d.tema); renderTemi(); persist(); }
-  if(d.temadel){ S.temi=S.temi.filter(x=>x!==d.temadel); renderTemi(); persist(); }
+  if(d.tema){ const i=S.temi.indexOf(d.tema); if(i>=0) S.temi.splice(i,1); else S.temi.push(d.tema); genera(); }
+  if(d.temadel){ S.temi=S.temi.filter(x=>x!==d.temadel); genera(); }
   if(d.odgup!==undefined){ const i=+d.odgup; if(i>0){ [S.odg[i-1],S.odg[i]]=[S.odg[i],S.odg[i-1]]; renderOdg(); touch(); } }
   if(d.odgdn!==undefined){ const i=+d.odgdn; if(i<S.odg.length-1){ [S.odg[i+1],S.odg[i]]=[S.odg[i],S.odg[i+1]]; renderOdg(); touch(); } }
   if(d.odgdel!==undefined){ S.odg.splice(+d.odgdel,1); renderOdg(); touch(); }
@@ -881,9 +891,9 @@ document.addEventListener("click",e=>{
 });
 $("#odgAdd").onclick=()=>{ S.odg.push(""); renderOdg(); touch(); };
 $("#argAdd").onclick=()=>{ S.argomenti.push({arg:"",azioni:"",oss:""}); renderArg(); touch(); };
-$("#temaAdd").onclick=()=>{ const v=$("#temaLibero").value.trim(); if(v&&!S.temi.includes(v)){ S.temi.push(v); $("#temaLibero").value=""; renderTemi(); persist(); } };
+$("#temaAdd").onclick=()=>{ const v=$("#temaLibero").value.trim(); if(v&&!S.temi.includes(v)){ S.temi.push(v); $("#temaLibero").value=""; genera(); } };
 $("#temaLibero").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#temaAdd").click(); } });
-$("#btnGenera").onclick=()=>{ if(!S.temi.length){ alert("Seleziona almeno un argomento."); return; } genera(false); };
+$("#btnGenera").onclick=()=>{ if(!S.temi.length){ alert("Seleziona almeno un argomento."); return; } genera(); };
 $("#btnPrompt").onclick=async()=>{
   const p=promptTesto();
   try{ await navigator.clipboard.writeText(p); stato("prompt copiato"); }
