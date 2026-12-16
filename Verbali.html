@@ -71,6 +71,8 @@ table.list td,table.list th{padding:6px;border-bottom:1px solid var(--line);text
 .paper .box{display:inline-block;width:11px;height:11px;border:1px solid #000;margin-right:5px;text-align:center;line-height:10px;font-size:10px;vertical-align:-1px}
 .paper .odg{padding:3px 5px}
 .paper .odg p{margin:3px 0}
+.paper .odg ul{margin:3px 0 3px 18px;padding:0}
+.paper .odg li{margin:2px 0}
 .paper .part td{height:6.4mm}
 .paper .gap{height:5px;padding:0}
 .paper tr{break-inside:avoid}
@@ -829,7 +831,7 @@ function paperHTML(v){
     </table>
     </td></tr></tbody></table>`;
   }
-  const odg=v.odg.filter(x=>x.trim()).map(x=>`<p>${rich(x)}</p>`).join("");
+  const odgL=v.odg.filter(x=>x.trim()).map(x=>`<li><b>${esc(x.replace(/\*\*/g,"")).replace(/\n/g,"<br>")}</b></li>`).join(""); const odg=odgL?`<ul>${odgL}</ul>`:"";
   const ditte=v.ditte.trim()?`<p><b>Ditte presenti:</b><br>${esc(v.ditte).replace(/\n/g,"<br>")}</p>`:"";
   const rows=(v.argomenti.length?v.argomenti:[{arg:"",azioni:"",oss:""}]).map(a=>`<tr><td class="nl" style="width:60%">${rich(a.arg)}</td><td class="nl" style="width:16%">${rich(a.azioni)}</td><td class="nl">${rich(a.oss)}</td></tr>`).join("");
   const dur=v.mostraDurata?durata(v.oraInizio,v.oraFine):"";
@@ -1080,7 +1082,8 @@ function wruns(text,o={}){
   const out=[]; const base=(b)=>`<w:rPr>${b?"<w:b/>":""}${o.color?`<w:color w:val="${o.color}"/>`:""}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:""}</w:rPr>`;
   String(text??"").split(/(\*\*.+?\*\*)/g).forEach(pt=>{
     if(!pt) return; let b=!!o.b; if(/^\*\*.+\*\*$/.test(pt)){ pt=pt.slice(2,-2); b=true; }
-    pt.split(/([☒☐])/).forEach(seg=>{ if(!seg) return;
+    pt.split(/([☒☐\t])/).forEach(seg=>{ if(!seg) return;
+      if(seg==="\t"){ out.push("<w:r><w:tab/></w:r>"); return; }
       if(seg==="☒"||seg==="☐") out.push(`<w:r><w:rPr><w:rFonts w:ascii="Segoe UI Symbol" w:hAnsi="Segoe UI Symbol" w:cs="Segoe UI Symbol" w:eastAsia="Segoe UI Symbol"/></w:rPr><w:t>${seg}</w:t></w:r>`);
       else out.push(`<w:r>${base(b)}<w:t xml:space="preserve">${xe(seg)}</w:t></w:r>`); });
   });
@@ -1089,7 +1092,7 @@ function wruns(text,o={}){
 function wP(text,o={}){
   const pr=[]; if(o.keep) pr.push("<w:keepNext/>"); if(o.pb) pr.push("<w:pageBreakBefore/>");
   pr.push(`<w:spacing w:before="${o.before||0}" w:after="${o.after||0}"/>`);
-  if(o.ind) pr.push(`<w:ind w:left="${o.ind}"/>`); if(o.jc) pr.push(`<w:jc w:val="${o.jc}"/>`);
+  if(o.ind) pr.push(`<w:ind w:left="${o.ind}"${o.hang?` w:hanging="${o.hang}"`:""}/>`); if(o.jc) pr.push(`<w:jc w:val="${o.jc}"/>`);
   return `<w:p><w:pPr>${pr.join("")}</w:pPr>${wruns(text,o)}</w:p>`;
 }
 function wPS(text,o={}){ const L=String(text??"").split("\n"); return L.map(l=>wP(l,o)).join(""); }
@@ -1152,7 +1155,7 @@ function docBody(v){
     return b;
   }
   const w=[2320,2320,4008,1898];
-  const odgP=v.odg.filter(x=>x.trim()).map(x=>wPS(x,{after:60})).join("")+(v.ditte.trim()?wP("Ditte presenti:",{b:1,before:40})+wPS(v.ditte):"");
+  const odgP=v.odg.filter(x=>x.trim()).map(x=>{ const L=x.replace(/\*\*/g,"").split("\n"); return L.map((l,i)=>i===0?wP("•\t"+l,{b:1,ind:284,hang:284,after:i===L.length-1?60:0}):wP(l,{b:1,ind:284,after:i===L.length-1?60:0})).join(""); }).join("")+(v.ditte.trim()?wP("Ditte presenti:",{b:1,before:40})+wPS(v.ditte):"");
   b+=wP("Data:   "+fmtData(v.data),{b:1,after:100,ind:450});
   b+=wTBL(w,[
     wTR([wTC(wP("Posto di lavoro / cantiere: "+v.cantiere,{b:1}),W_TXT,{span:4})]),
