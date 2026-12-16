@@ -8,14 +8,16 @@
 :root{--ink:#1f2937;--muted:#6b7280;--line:#cbd5e1;--accent:#0f5fa8;--danger:#b91c1c;--warn:#b45309}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);font-size:14px;min-height:100vh;background:linear-gradient(160deg,#062b57 0%,#0b3c78 45%,#1e5aa8 100%) fixed;display:flex;flex-direction:column;}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);font-size:14px;min-height:100vh;
+  background:linear-gradient(160deg,#04193a 0%,#082f63 50%,#0d4a96 100%) fixed;display:flex;flex-direction:column}
 h1{font-size:18px;margin:0;color:#fff}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.topbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:rgba(6,30,66,.88);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
+.topbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:rgba(3,16,38,.92);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
 .home{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);display:grid;place-items:center;padding:0}
 .home:hover{background:rgba(255,255,255,.25)}
 .home svg{width:22px;height:22px;fill:#fff}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--muted)}
 .topbar .badge{color:#cfe3ff;border-color:rgba(255,255,255,.35)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 .tab{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;padding:6px 12px;border-radius:8px}
@@ -302,7 +304,7 @@ table.list td,table.list th{padding:6px;border-bottom:1px solid var(--line);text
   <div>
     <div class="panel">
       <h2>Valori predefiniti</h2>
-      <label>Indirizzo della casetta (app o pagina Home)</label>
+      <label>Indirizzo della casetta (app Power Apps – Home_pc)</label>
       <input type="text" data-s="homeUrl" placeholder="https://…">
       <label>Cantiere (riunioni ordinarie, spazi confinati, lavori in quota, sollevamenti, esercitazioni)</label>
       <input type="text" data-s="cantiere">
@@ -331,6 +333,7 @@ table.list td,table.list th{padding:6px;border-bottom:1px solid var(--line);text
 <div id="printArea"></div>
 <script>
 "use strict";
+const HOME_URL="https://apps.powerapps.com/play/e/default-c16e514b-893e-4a01-9a30-b8fef514a650/a/7d09e9b8-80d7-4289-8177-315e883dc6f0?tenantId=c16e514b-893e-4a01-9a30-b8fef514a650&hint=83de810f-aed1-424e-9508-763f8c564cd6&sourcetime=1791037994763&screen=Home_pc";
 const KEY="verbali_riunioni_v2", KEY1="verbali_riunioni_v1";
 const MESI=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 const TIPI={
@@ -343,6 +346,7 @@ const TIPI={
   coordimprese:{label:"Coordinamento tra imprese",ord:0},
   spazi:{label:"Spazi confinati",ord:0},
   quota:{label:"Lavori in quota",ord:0},
+  sollcoord:{label:"Coordinamento tra imprese – sollevamenti",ord:0},
   sollevamenti:{label:"Sollevamenti",ord:0},
   libera:{label:"Altra straordinaria",ord:0}
 };
@@ -494,6 +498,49 @@ LIB.sollevamenti.p.push("Sono stati richiamati i punti operativi emersi in riuni
 LIB.spazi.p.push("Dai confronti di campo è stato ribadito che, prima di qualsiasi ingresso, va verificato se è possibile eliminare il rischio «spazio confinato» o ridurre al minimo quello di sospetto inquinamento: per le attività all’interno di apparecchiature si procede prima all’ingresso a depressurizzazione, svuotamento e bonifica, e all’isolamento con chiusura delle valvole e inserimento di cieche. Nessuna attività può iniziare senza il rispetto della procedura di sito, senza un piano di recupero specifico (artt. 66 e 121 del D.Lgs. 81/08 e art. 3, comma 3, D.P.R. 177/2011) e senza che siano definite le modalità operative per ottemperare al D.P.R. 177/11. Nella valutazione del rischio vanno considerati il rischio intrinseco dello spazio, quelli introdotti dall’attività, quelli dovuti ai DPI utilizzati e quelli atmosferici, con un’analisi preliminare insieme al preposto e alla squadra.","Va sempre effettuato il monitoraggio della salubrità dell’aria prima di ogni accesso: il primo monitoraggio è a cura di un supervisore esterno, che rilascia certificato CNP o Gas Free (a seconda che il lavoro sia a freddo o a caldo), poi il monitoraggio prosegue periodicamente o in continuo. Oltre al rappresentante degli spazi confinati nominato dal titolare è designato un supervisore esterno e le ditte hanno un osservatore esterno di sicurezza che tiene il conteggio di ingressi e uscite, verifica i monitoraggi, mantiene contatto visivo e audio con chi è all’interno e attiva la squadra di emergenza in caso di pericolo. Il preposto verifica che tutti i lavoratori conoscano le prescrizioni del PdL; vanno individuati il percorso di fuga e delimitata l’area, con segnaletica di divieto d’ingresso sugli accessi in caso di allontanamento temporaneo e sistema di interdizione fisica in caso di allontanamento prolungato; vanno definiti chiaramente ruoli e compiti di ciascuno.","Sono stati richiamati i DPI di III categoria per la protezione delle vie respiratorie e dalla caduta dall’alto, fondamentali in ambiente confinato, e i DPC (parapetti rigidi, linee vita) quando necessari. Prima dell’inizio si compila l’Analisi Inizio Lavori in spazio confinato (check-list) e chiunque, in presenza di un pericolo imminente, esercita la Stop Work Authority. Dopo la riunione è stato chiesto all’ASPP dell’impresa di condividere i punti trattati con tutti i lavoratori, anche assenti, fornendone evidenza.");
 LIB.lavoricaldo.p.push("Dai confronti di campo: per lavoro a caldo si intende qualsiasi operazione che coinvolge fiamme libere o produzione di calore e scintille che possono causare incendi o esplosioni (saldatura, taglio, molatura); il principale rischio è l’innesco di incendi ed esplosioni. Prima di iniziare va verificato se è possibile spostare l’apparecchiatura in un’area sicura o eseguire l’attività in un’area interdetta con schermature antiscintilla e anticalore, ripristinando poi la configurazione. La valutazione del rischio, dal minimo al massimo accettabile, considera il rischio dell’attività a caldo, quello intrinseco dell’attività svolta, delle attività correlate, dei DPI e degli agenti atmosferici. Si pone attenzione ai DPC (schermature antiscintilla e anticalore), alla sigillatura di fogne e chiusini, ai DPI adeguati (guanti anticalore o ignifughi, maschera da saldatore contro l’abbagliamento, grembiule da saldatore), al monitoraggio con rilevatori multigas, ai presidi portatili antincendio e alla certificazione e conformità delle attrezzature. Quando il rischio di abbagliamento o di proiezione di scintille non può essere escluso, l’area è delimitata e segnalata con idonea cartellonistica. Il preposto, con la squadra, redige l’Analisi Inizio Lavori a caldo (AIL) prima dell’avvio.");
 LIB.pdl.p.push("È stato richiamato anche il ruolo del preposto e delle figure coinvolte nel permesso (Richiedente, Esecutore, Autorizzante): chi esegue l’attività non può autorizzare il proprio permesso.");
+Object.assign(LIB,{
+ soll_rischi:{t:"Obiettivo e rischi principali nei lavori di sollevamento",r:"",
+  p:["**Obiettivo**: informare e sensibilizzare tutti i partecipanti sui rischi, le procedure di sicurezza e le misure di emergenza durante i lavori di sollevamento.",
+  "**Rischi principali**: i rischi legati alle attività di sollevamento si dividono in rischi per la sicurezza dei lavoratori e rischi strutturali.",
+  "**Rischi per la sicurezza del personale**",
+  "• Schiacciamento e urto: caduta del carico per cedimento degli accessori di imbracatura; movimenti oscillanti del carico non controllati; presenza di personale all’interno del raggio di azione del mezzo.",
+  "• Intrappolamento e cesoiamento: contatto con le parti mobili del macchinario in movimento; mani intrappolate tra la fune e la carrucola durante la guida.",
+  "• Investimento: movimento del mezzo di sollevamento su ruote in aree affollate; mancanza di segnaletica a terra per delimitare la zona operativa.",
+  "**Rischi strutturali e ambientali**",
+  "• Ribaltamento del mezzo: cedimento del terreno sotto gli stabilizzatori della gru; superamento della portata massima (diagramma di carico); esecuzione di manovre brusche o errate da parte dell’operatore.",
+  "• Elettrocuzione: contatto accidentale del braccio della gru con linee elettriche aeree; mancato rispetto delle distanze minime di sicurezza da cavi in tensione.",
+  "• Agenti atmosferici: raffiche di vento superiori ai limiti del costruttore; scarsa visibilità causata da nebbia fitta o pioggia battente.",
+  "**Misure di prevenzione fondamentali**: 1. Delimitazione: transennare l’intera area di rotazione e transito del carico. 2. Verifica accessori: controllare funi, catene e grilli prima di ogni utilizzo. 3. Coordinamento: vietare tassativamente il transito sotto il carico sospeso.",
+  "**Formazione e addestramento**: tutti i lavoratori devono essere formati sui pericoli specifici e sui comportamenti da tenere in campo. **Equipaggiamento di protezione**: casco protettivo; guanti, stivali e abbigliamento protettivo.",
+  "**Procedure di emergenza**: evacuazione rapida (identificare sempre le uscite di emergenza e assicurarsi che siano libere da ostruzioni); assistenza sanitaria (avere a disposizione un primo soccorso adeguato e personale formato per rispondere in caso di incidenti)."]},
+ soll_prelim:{t:"Riunione preliminare: controllo documentale di personale, mezzi e attrezzature",r:"",
+  p:["L’obiettivo di questa fase è garantire che tutto ciò che varca la soglia del sito sia conforme agli standard normativi e aziendali.",
+  "• Mezzi: verifica dei libretti di circolazione, delle revisioni periodiche e delle autorizzazioni per l’accesso in aree classificate (es. permessi per mezzi pesanti o speciali).",
+  "• Attrezzature: controllo delle certificazioni di conformità CE, dei verbali di manutenzione e, dove previsto, delle verifiche periodiche INAIL (es. apparecchi di sollevamento). Particolare attenzione va rivolta alla taratura dei rilevatori gas in area ATEX (bump test e calibrazione)."]},
+ soll_pdl:{t:"Verifica e compilazione documenti per autorizzazione del PdL (Permesso di Lavoro)",r:"pro-sg-hse-040-eni-spa_UPS-DICS, allegati A-D-H",
+  p:["Il PdL è lo strumento cardine che autorizza l’inizio delle attività solo dopo aver mitigato i rischi.",
+  "• Analisi dei rischi residui: discussione sul campo per identificare pericoli non previsti in fase di progettazione.",
+  "• Compilazione check-list: Allegato A del 12/08/2025 della pro-sg-hse-040 – Manuale di istruzione per i lavoratori addetti a operazioni di movimentazione carichi con gru e check list di controllo della gru; Allegato H del 18/03/2016 – Verbale di riunione pre-attività Movimentazione ON SHORE; Allegato D del 18/03/2016 – Documenti di accompagnamento del carico (nel caso in cui sia in ingresso o in uscita).",
+  "• Valutazione delle interferenze: analisi di altre attività concomitanti nell’area che potrebbero generare rischi incrociati.",
+  "• Firme di autorizzazione: formalizzazione delle responsabilità tra l’Emittente (committente) e il Ricevente (impresa esecutrice), con definizione della durata temporale del permesso.",
+  "• Briefing operativo: descrizione dettagliata della sequenza dei lavori, dei DPI da utilizzare e dei sistemi di comunicazione presenti in Centrale.",
+  "• Ruolo del Sorvegliante: verifica che il preposto e la squadra di lavorazione conoscano perfettamente la procedura di emergenza di Centrale."]},
+ swa2:{t:"Stop Work Authority (SWA) – Definizione e applicazione",r:"",
+  p:["La SWA è il potere/dovere conferito a ogni lavoratore di sospendere un’attività in caso di pericolo.",
+  "• Definizione: politica aziendale che autorizza qualsiasi membro del team, indipendentemente dal ruolo o dall’anzianità, a interrompere un lavoro se ritiene che esistano condizioni insicure o comportamenti a rischio.",
+  "• Applicazione pratica: in caso di attivazione della SWA, il lavoro deve fermarsi immediatamente. Non è prevista alcuna sanzione per chi la esercita «in buona fede».",
+  "• Risoluzione: l’attività riprende solo dopo che il rischio è stato analizzato, rimosso o mitigato e la sicurezza è stata ripristinata con il consenso dei responsabili. Questo processo serve a creare una cultura della sicurezza partecipata.",
+  "Oggi voglio parlarvi di un concetto cruciale per la sicurezza sul nostro posto di lavoro: la Stop Work Authority, ovvero la possibilità di fermare immediatamente un’attività lavorativa quando si percepisce un rischio per la sicurezza.",
+  "**Cos’è la Stop Work Authority?** La Stop Work Authority è un diritto che ogni lavoratore ha, indipendentemente dal suo ruolo o dalla sua esperienza, di fermare un’operazione che considera pericolosa o che presenta un rischio per la salute e la sicurezza propria o degli altri. Non importa se si è operai, supervisori o dirigenti: ognuno di noi ha la responsabilità di intervenire e fermare il lavoro se qualcosa non va.",
+  "**Perché è così importante?**",
+  "**Prevenzione degli incidenti.** Gli incidenti sul lavoro possono essere evitati: spesso le cause derivano da segnali di allarme ignorati o sottovalutati. La Stop Work Authority ci dà il potere di fermare il lavoro prima che un errore si trasformi in un incidente grave. Ogni persona ha una prospettiva unica sulla situazione e potrebbe notare un rischio che altri non vedono.",
+  "**Responsabilità condivisa.** La sicurezza non è solo una responsabilità di chi sta in cima alla gerarchia, ma di tutti. Ognuno di noi ha il diritto e il dovere di intervenire quando qualcosa non sembra sicuro. Se tutti siamo attenti e pronti a fermare il lavoro quando necessario, riduciamo drasticamente le possibilità di incidenti: la Stop Work Authority promuove un ambiente di sicurezza collettiva.",
+  "**Empowerment e fiducia.** Quando diamo a ogni lavoratore la libertà di fermare il lavoro, creiamo una cultura di fiducia e rispetto. Ogni persona deve sentirsi supportata nel prendere una decisione che può sembrare impopolare, ma che è vitale per la sicurezza: nessuno deve mai sentirsi isolato o temere ripercussioni per aver fermato qualcosa che sembrava rischioso. Fermare un lavoro per sicurezza è una dimostrazione di responsabilità.",
+  "**Comunicazione e miglioramento continuo.** Fermare il lavoro non significa solo evitare un incidente, ma anche un’opportunità per migliorare. Quando qualcosa viene fermato è fondamentale comunicarlo in modo chiaro, analizzare la situazione e capire cosa è andato storto: è così che si apprende e si migliorano i metodi di lavoro e le procedure di sicurezza. La comunicazione aperta e la trasparenza sono essenziali per prevenire future problematiche.",
+  "**Risoluzione dei problemi prima che accadano.** Un piccolo errore o una disattenzione può sfociare in un grande problema. La Stop Work Authority permette di interrompere tempestivamente un processo che potrebbe rivelarsi pericoloso, identificare le cause, risolvere il problema e riprendere in sicurezza, proteggendo la propria incolumità, quella degli altri e dell’intera organizzazione.",
+  "**Come possiamo applicarla?** Essere vigili e attenti: se vediamo una situazione pericolosa, fermiamo subito il lavoro. Parlare con chiarezza: se siamo preoccupati per un rischio, comunichiamo immediatamente con i colleghi o con il supervisore, descrivendo il pericolo in modo preciso. Non avere paura di intervenire: è meglio fermarsi prima che un incidente accada, piuttosto che aspettare e rischiare che accada qualcosa di grave.",
+  "**Conclusione.** La Stop Work Authority non è solo una procedura, ma una mentalità da coltivare, una cultura che dobbiamo tutti abbracciare e applicare ogni giorno. Non importa chi siamo o quale sia il nostro ruolo: ogni volta che vediamo un rischio, abbiamo il diritto, e il dovere, di fermarlo. La sicurezza è una priorità e non lasciamo mai che un rischio venga ignorato."]}
+});
 const LIBKEYS=Object.keys(LIB);
 const AUTOLIB=[[/trabattell/i,"trabattello"],[/caduta in piano|inciamp/i,"caduta_piano"],[/dpc/i,"dpidpc"],[/guida sicura|regola d.oro 8/i,"guida"],[/oggetti dall.alto|barbara/i,"alert_quota"],[/preposto/i,"preposto"],[/\bail\b|analisi inizio/i,"ail"],[/psf\s*#?\s*1\b/i,"psf1"],[/psf\s*#?\s*2\b/i,"psf2"],[/psf\s*#?\s*3\b/i,"psf3"],[/psf\s*#?\s*0?7\b|dreni|sfiati/i,"psf7"],[/safety alert|near miss/i,"alert"],[/dssc|psc/i,"dssc"],[/elettric/i,"elettrici"],[/emergenza caldo|microclim|stress termico/i,"caldo"],[/scale|handrail/i,"scale"],[/compiacen/i,"compiacenza"],[/negligen/i,"negligenza"],[/housekeeping/i,"housekeeping"],[/precommissioning/i,"precomm"],[/lavori a caldo|saldatur/i,"lavoricaldo"],[/sds|schede di sicurezza/i,"sds"],[/dpi|segnaletic/i,"dpi"],[/confinat/i,"spazi"],[/quota|caduta/i,"quota"],[/sollev|carichi|gru/i,"sollevamenti"],[/stop work/i,"swa"],[/psf|process safety/i,"psf"],[/vizi|comportament/i,"vizi"],[/coordinament.*impres|interferenz/i,"coordimprese"],[/coordinament|giornalier/i,"coord"],[/permess|pdl/i,"pdl"],[/emergenz|evacuaz/i,"emerg"],[/estint|antincend/i,"estint"],[/lesson|oll/i,"oll"]];
 function autoLib(t){ const r=[]; AUTOLIB.forEach(([re,k])=>{ if(re.test(t)&&!r.includes(k)) r.push(k); }); return r.slice(0,3); }
@@ -537,11 +584,12 @@ const PIANO_DEF={anno:2026,mesi:{
  "12":{args:[12,22,24],eserc:"Scenario 2, 4, 16"}}};
 function fin(db){
   EXTRA_CAT.forEach(([n,t,r,lib])=>{ if(!db.catalogo.some(x=>x.n===n)) db.catalogo.push({n,titolo:t,arg:`Argomento ${n}: ${t}`,odg:`**Argomento ${n}**. **${t}**${r?` (${r})`:""}`,lib}); });
+  if(!db.defV||db.defV<3){ db.draft=null; if(!db.settings.homeUrl) db.settings.homeUrl=HOME_URL; db.defV=3; }
   if(!db.pianoV){ db.piano=JSON.parse(JSON.stringify(PIANO_DEF)); db.scenari=SCEN_DEF.map(x=>({...x})); db.pianoV=2; }
   return db;
 }
 function defaultDB(){return{
-  settings:{homeUrl:"",cantiere:"CENTRALE GAS CASALBORSETTI",cantiereCoord:"CENTRALE GAS CASALBORSETTI-Cantiere Revamping",redatto:"Tuzzetti Graziano",emesso:"Sciaulino Massimo – Pizzardi Antonio",conoscenza:"SIC Ciarapica Alunni Costanza\nRSPP Gaj Alessandro\nD.R. Sciaulino Massimo\nV.D.R. Pizzardi Antonio"},
+  settings:{homeUrl:HOME_URL,cantiere:"CENTRALE GAS CASALBORSETTI",cantiereCoord:"CENTRALE GAS CASALBORSETTI-Cantiere Revamping",redatto:"Tuzzetti Graziano",emesso:"Sciaulino Massimo – Pizzardi Antonio",conoscenza:"SIC Ciarapica Alunni Costanza\nRSPP Gaj Alessandro\nD.R. Sciaulino Massimo\nV.D.R. Pizzardi Antonio"},
   catalogo:[
    {n:3,titolo:"DPI",arg:"Argomento 3: DPI – Segnaletica di sicurezza",odg:"**Argomento 3**. **DPI** – Segnaletica di sicurezza: utilizzo e manutenzione DPI (pro-sg-hse-024-eni spa UPS DICS), modalità corrette di utilizzo degli oto-protettori, ODS in vigore; segnaletica di sicurezza (opi-sg-hse-007-DICS-e&p).",lib:["dpi"]},
    {n:4,titolo:"DSSC e PSC; Permessi di lavoro",arg:"Argomento 4: DSSC e PSC – Permessi di lavoro",odg:"**Argomento 4**. **DSSC e PSC; Permessi lavoro** (pro-sg-hse-030-eni spa UPS DICS) con focus modalità corretta compilazione e rispetto delle prescrizioni durante l’esecuzione (trattare e-wp ove presenti – All_E), Toolbox Talk (All_D); **Analisi DSSC di sito** con dettaglio su schede 2A, 2B, **Ruoli:** Sorvegliante e preposto ditte contrattiste",lib:["dssc"]},
@@ -567,7 +615,7 @@ function load(){
 function fixCons(t){ t=t||""; if(/V\.?D\.?R\./i.test(t)) return t; const l=t.split("\n"); const i=l.findIndex(x=>/^D\.R\./.test(x.trim())); if(i>=0) l.splice(i+1,0,"V.D.R. Pizzardi Antonio"); else l.push("V.D.R. Pizzardi Antonio"); return l.join("\n"); }
 let DB=load(), S=null, saveTimer=null;
 function persist(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ DB.draft=S; localStorage.setItem(KEY,JSON.stringify(DB)); stato("salvato"); }catch(e){ stato("memoria piena o non disponibile: esporta un backup"); } },250); }
-function stato(t){ $("#statoSalv").textContent=t; }
+function stato(t){}
 
 /* ===== utilità ===== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -635,10 +683,11 @@ function nuovoDoc(tipo){
 function applyTipo(v,tipo){
   v.tipo=tipo; const st=DB.settings;
   v.cantiere=(tipo==="coordinamento"||tipo==="coordimprese")?st.cantiereCoord:st.cantiere;
-  v.straord=1;
-  v.mostraDurata=tipo==="sollevamenti"; v._mancanti=[];
-  const presets={psf:["psf1","psf2","psf3"],vizi:["compiacenza","swa"],ssd:["housekeeping"],coordinamento:["coord"],coordimprese:["coordimprese"],spazi:["spazi","swa"],quota:["quota","swa"],sollevamenti:["sollevamenti","swa"],libera:[]};
+  v.straord=1; v.incidente="SI";
+  v.mostraDurata=(tipo==="sollevamenti"||tipo==="sollcoord"); v._mancanti=[];
+  const presets={sollcoord:["soll_rischi","soll_prelim","soll_pdl","swa2"],psf:["psf1","psf2","psf3"],vizi:["compiacenza","swa"],ssd:["housekeeping"],coordinamento:["coord"],coordimprese:["coordimprese"],spazi:["spazi","swa"],quota:["quota","swa"],sollevamenti:["sollevamenti","swa"],libera:[]};
   const odgFissi={
+    sollcoord:["Briefing di sicurezza","Riunione preliminare controllo documentale del personale, mezzi, attrezzature","Verifica e compilazione documenti necessari per autorizzare il PdL (pro-sg-hse-040-eni-spa_UPS-DICS) con relativi allegati A-D-H","Briefing pre-attività","Stop Work Authority - Definizione e applicazione"],
     spazi:["Riunione preliminare controllo documentale del personale, mezzi, attrezzature","Verifica e compilazione documenti necessari per autorizzare il PdL (pro-sg-hse-025-eni-spa_UPS-DICS)","Briefing pre-attività e simulazione di emergenza obbligatoria.","Stop Work Authority - Definizione e applicazione","Definizione dei ruoli dei lavoratori Ram Meccanica e dei lavoratori Baldini Campedelli in spazi confinati"],
     sollevamenti:["Briefing di sicurezza","Riunione preliminare controllo documentale del personale, mezzi, attrezzature","Verifica e compilazione documenti necessari per autorizzare il PdL (pro-sg-hse-040-eni-spa_UPS-DICS) con relativi allegati A-D-H","Briefing pre-attività","Stop Work Authority - Definizione e applicazione"]};
   if(tipo==="mensile"){ caricaDaPiano(v); }
@@ -831,8 +880,8 @@ $("#btnStampa").onclick=()=>stampa(S);
 $("#btnWord").onclick=()=>scaricaWord(S);
 $("#btnNuovo").onclick=()=>{ if(confirm("Iniziare un nuovo documento? Quello attuale non salvato andrà perso.")){ S=nuovoDoc(S.tipo); renderAll(); persist(); } };
 $("#btnSalva").onclick=()=>{ const c=JSON.parse(JSON.stringify(S)); c.salvato=new Date().toISOString(); const i=DB.archivio.findIndex(a=>a.id===c.id); if(i>=0) DB.archivio[i]=c; else DB.archivio.unshift(c); persist(); stato("salvato in archivio"); };
-function goExternalHome(){window.location.href="https://apps.powerapps.com/play/e/default-c16e514b-893e-4a01-9a30-b8fef514a650/a/7d09e9b8-80d7-4289-8177-315e883dc6f0?tenantId=c16e514b-893e-4a01-9a30-b8fef514a650&hint=83de810f-aed1-424e-9508-763f8c564cd6&sourcetime=1791037994763&screen=Home_pc";}
-$("#btnHome").onclick = goExternalHome;
+$("#btnHome").onclick=()=>{ window.location.href=(DB.settings.homeUrl||"").trim()||HOME_URL; };
+
 /* ===== tab ===== */
 $("#tabs").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(b) showTab(b.dataset.tab); };
 function showTab(t){
