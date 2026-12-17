@@ -10,10 +10,11 @@
 #azioni { margin-top: 38px;   /* ✅ allinea con intestazione tabella */}   
 .footer {position:fixed;bottom:10px;right:10px;font-size:12px;color:#666;}
 /* HEADER */
-#boxScadenze {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+#boxScadenze {display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
 .colonna {display:flex;flex-direction:column;}
 #scaduti {border-left:5px solid red;}
 #scadenza {border-left:5px solid orange;}
+#briefingScad {border-left:5px solid var(--eni-blue);}
 header {background: var(--eni-blue);color: white;padding: 15px;text-align: center;font-weight: bold;}
 button {padding:10px;margin:5px;border:none;background:#2563eb;color:white;cursor:pointer;}
 /* ICONA */
@@ -22,7 +23,7 @@ button {padding:10px;margin:5px;border:none;background:#2563eb;color:white;curso
 .top-bar {display:flex;align-items:center;justify-content:space-between;}
 .left-box {display:flex;align-items:center;gap:10px;}
 .logo {max-height:70px;}
-#scaduti, #scadenza { background: white;padding: 10px; border-left: 5px solid var(--eni-black); max-height: 200px;   /* ✅ scroll */overflow-y: auto;font-size: 13px;}
+#scaduti, #scadenza, #briefingScad { background: white;padding: 10px; border-left: 5px solid var(--eni-black); max-height: 200px;   /* ✅ scroll */overflow-y: auto;font-size: 13px;}
 #ditte {display: grid;grid-template-columns: repeat(3, 1fr); /* ✅ 3 colonne */gap: 8px;}
 #ditte div { background: white; padding: 8px; border-left: 5px solid var(--eni-yellow); display: flex; justify-content: space-between; align-items: center;}
 #ditte button { background: transparent; color: var(--eni-black); font-weight: bold; font-size: 16px;   /* ✅ più grande */}
@@ -130,7 +131,8 @@ img,svg{max-width:100%;}
 <div class="page active" id="home">
 <div id="boxScadenze">
 <div class="colonna"><h3>🔴 Scaduti</h3><div id="scaduti"></div></div>
-<div class="colonna"><h3>🟡 In scadenza (20 giorni)</h3><div id="scadenza"></div></div></div>
+<div class="colonna"><h3>🟡 In scadenza (20 giorni)</h3><div id="scadenza"></div></div>
+<div class="colonna"><h3>🔵 Briefing scaduti</h3><div id="briefingScad"></div></div></div>
 <button onclick="stampaScadenze()">🖨️ Stampa Scadenze</button>
 <h3>Ditte</h3>
 <div id="ditte"></div>
@@ -307,6 +309,29 @@ if(statiDitte[a] === "sospesa"){
     mostraScadenze();
 }
 /* ===== SCADENZE ===== */
+function listaBriefing(){
+    let oggi = new Date();
+    let out = [];
+    for(let a in aziende){
+        if(statiDitte[a] === "sospesa") continue;
+        aziende[a].forEach(r => {
+            if(r.stato === "sospeso") return;
+            if(!r.briefing) return;
+            let d = parseDate(r.briefing);
+            if(!d || isNaN(d)) return;
+            let diff = (d - oggi) / (1000*60*60*24);
+            if(diff < 0){
+                out.push({
+                    data: d,
+                    scaduto: diff < 0,
+                    testo: `🔴 ${r.cognome} ${r.nome} (${a}) - ${r.gst || "N.D."} - Briefing: ${r.briefing}`
+                });
+            }
+        });
+    }
+    out.sort((a,b) => a.data - b.data);
+    return out;
+}
 function mostraScadenze(){
     let oggi = new Date();
     let scaduti = [];
@@ -331,6 +356,11 @@ function mostraScadenze(){
     }
     scaduti.sort((a,b) => a.data - b.data);
     prossimi.sort((a,b) => a.data - b.data);
+    let brief = listaBriefing();
+    document.getElementById("briefingScad").innerHTML =
+        brief.length
+            ? brief.map(x => x.testo).join("<br>")
+            : "Nessuno";
     document.getElementById("scaduti").innerHTML =
         scaduti.length
             ? scaduti.map(x => x.testo).join("<br>")
@@ -740,6 +770,14 @@ ${r.cognome} ${r.nome} (${a}) ${r.gst||""} <small>Scadenza: ${r.accesso}</small>
 });
 }
 
+contenuto+="<h3 style='color:#003a8f;'>BRIEFING SCADUTI</h3>";
+let bl = listaBriefing();
+if(bl.length){
+    bl.forEach(x=>{ contenuto+=`<div>${x.testo}</div>`; });
+} else {
+    contenuto+="<div>Nessuno</div>";
+}
+
 /* ✅ APRE NUOVA SCHEDA (STABILE) */
 let win=window.open("","_blank");
 
@@ -761,47 +799,85 @@ win.document.close();
 win.print();
 }
 // ===== BACKUP =====
-function esportaBackup(){
-    let dati = {
-        aziende,
-        loghi,
-        statiDitte
-    };
-
+async function esportaBackup(){
+    let dati = { aziende, loghi, statiDitte };
     let json = JSON.stringify(dati);
-    let blob = new Blob([json], { type: "application/json" });
+    let nomeFile = "Backup_ditte.json";
 
+    // ✅ iPhone/iPad: usa il menu Condividi -> "Salva su File"
+    try{
+        let file = new File([json], nomeFile, { type: "application/json" });
+        if(navigator.canShare && navigator.canShare({ files:[file] })){
+            await navigator.share({ files:[file], title: nomeFile });
+            return;
+        }
+    }catch(err){
+        if(err && err.name === "AbortError") return; // annullato dall'utente
+    }
+
+    // ✅ Computer: download classico
+    let blob = new Blob([json], { type: "application/json" });
     let url = URL.createObjectURL(blob);
     let a = document.createElement("a");
-
     a.href = url;
-    a.download = "backup_ditte.json";
+    a.download = nomeFile;
+    document.body.appendChild(a);
     a.click();
-
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 // ===== IMPORT =====
 function importaBackup(event){
-    let file = event.target.files[0];
+    let input = event.target;
+    let file = input.files[0];
     if(!file) return;
 
     let reader = new FileReader();
 
     reader.onload = function(e){
+        let dati;
+
+        // 1) lettura del file
         try{
-            let dati = JSON.parse(e.target.result);
+            let testo = String(e.target.result || "").replace(/^\uFEFF/, "").trim();
+            dati = JSON.parse(testo);
+        }catch(err){
+            alert("❌ Il file non è un backup valido (non riesco a leggerlo come JSON).\n\nFile: " + file.name + "\nDimensione: " + file.size + " byte");
+            input.value = "";
+            return;
+        }
 
-            aziende = dati.aziende || {};
-            loghi = dati.loghi || {};
-            statiDitte = dati.statiDitte || {};
+        if(!dati || typeof dati !== "object" || (!dati.aziende && !dati.loghi && !dati.statiDitte)){
+            alert("❌ Il file è leggibile ma non contiene dati di questa app (mancano aziende / loghi / stati).");
+            input.value = "";
+            return;
+        }
 
-            salva();
+        let nuoveAziende = dati.aziende || {};
+        let nuoviLoghi = dati.loghi || {};
+        let nuoviStati = dati.statiDitte || {};
+
+        // 2) salvataggio
+        try{
+            localStorage.setItem("aziende", JSON.stringify(nuoveAziende));
+            localStorage.setItem("statiDitte", JSON.stringify(nuoviStati));
+            try{
+                localStorage.setItem("loghi", JSON.stringify(nuoviLoghi));
+            }catch(errLoghi){
+                localStorage.setItem("loghi", "{}");
+                alert("⚠️ Dati ripristinati, ma i loghi sono troppo pesanti per la memoria del browser e non sono stati caricati.");
+            }
             alert("✅ Backup caricato!");
             location.reload();
-
-        } catch(err){
-            alert("❌ Errore nel file!");
+        }catch(err){
+            alert("❌ Il backup è valido ma il browser non riesce a salvarlo (memoria piena o archiviazione bloccata).\n\nDettaglio: " + (err && err.name ? err.name : err));
         }
+        input.value = "";
+    };
+
+    reader.onerror = function(){
+        alert("❌ Impossibile leggere il file selezionato.");
+        input.value = "";
     };
 
     reader.readAsText(file);
