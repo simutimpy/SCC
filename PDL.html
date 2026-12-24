@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assistente Permesso di Lavoro</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--tx:#16222f;--bl:#285a8c;--ln:#bbc6d6;--ok:#f8d94a}
+@media(prefers-color-scheme:dark){:root{--bg:#101820;--card:#1a2531;--tx:#e8edf3;--bl:#8fc0ee;--ln:#3b4b5e;--ok:#f0cc30}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2,h3{color:var(--bl)}h1{font-size:1.4rem}h2{font-size:1.1rem;border-bottom:3px solid var(--bl)}h3{font-size:.95rem;margin:14px 0 4px}
+textarea,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:4px;padding:10px;box-sizing:border-box}
+textarea{width:100%;min-height:100px}
+button{background:var(--bl);color:var(--card);font-weight:bold;margin:8px 0}
+label{display:flex;gap:10px;background:var(--card);border-bottom:1px solid var(--ln);padding:9px}
+input{width:20px;height:20px;accent-color:var(--bl);flex:none}
+input:checked+span{text-decoration:line-through;opacity:.55}
+.w{background:var(--ok);color:#16222f;padding:10px;border-radius:4px;margin:8px 0}
+</style></head><body><main>
+<h1>Assistente Permesso di Lavoro</h1>
+<textarea id="d" placeholder="Descrivi la alvorazione, il luogo di lavoro e possibili attrezzature utilizzate. es:molatura di una tubazione, su un ponteggio agibile ...."></textarea>
+<p>Zona classificata: <select id="z"><option value="">da verificare</option><option>Nessuna</option><option>Zona 0</option><option>Zona 1</option><option>Zona 2</option></select></p>
+<button id="go">Trova i flag</button>
+<div id="out" aria-live="polite"></div>
+<h2>Verifica un permesso compilato (PDF)</h2>
+<input type="file" id="f" accept="application/pdf" style="width:100%;height:auto">
+<div id="ver" aria-live="polite"></div>
+</main>
+<script>
+const S={att:"Quadro C1: attrezzatura",per:"Quadro C1: pericoli dell’attività",sp:"Quadro C1: utilizzo sostanze pericolose",ra:"Quadro B: rischi dell’ambiente",so:"Quadro B: sostanze presenti",ar:"Quadro B: area classificata",ms:"Quadro B: cosa mettere in sicurezza",con:"Quadro B: mettere in sicurezza con",fr:"Quadro B: frequenza misurazioni",ril:"Quadro B: al fine di rilevare",pre:"Quadro B: prescrizioni preliminari",dpiB:"Quadro B: DPI",dpiC:"Quadro C: DPI",tec:"Quadro C: misure tecniche",op:"Quadro C: misure operative",all:"Quadro D: allegati"};
+/* DPI: codice -> [nome nel Quadro B, nome nel Quadro C] */
+const D={sc:["Calzature di sicurezza","Calzature di sicurezza"],el:["Elmetto","Elmetto"],gu:["Guanti","Guanti protettivi"],in:["Indumenti da lavoro","Indumenti da lavoro"],oc:["Occhiali/Visiera","Occhiali/visiera"],ac:["Imbracature di sicurezza","Dispositivo anti-caduta/cinture di sicurezza"],md:["Maschera a filtri a disposizione","Maschera a filtri a disposizione"],cu:["Cuffie/tappi auricolari","Cuffie/tappi auricolari"],ar:["Autorespiratore","Autorespiratore"],h2:["Rilevatore personale di H2S","Rilevatore personale di H2S"],rg:["Rilevatore portatile di gas/vapori infiammabili","Rilevatore portatile di gas/vapori infiammabili"],de:["Protezione dielettrica","Protezione dielettrica"],tu:["Tute usa e getta e mascherina","Tute usa e getta e mascherina"]};
+/* Regole: parole chiave, voci separate da ; e nota */
+const R=[
+{t:"Autobotte",k:/autobott|autocistern/,dpi:"ac md",att:"Utensili manuali",per:"Caduta dall'alto;Caduta oggetti;Produzione inneschi;Altro: vapori, schizzi, collisioni",ra:"Apparati elettrici in tensione;Apparecchiature in marcia;Gas/vapori/sostanze pericolose;Impianti in marcia;Presenza di attrezzature con sostanze infiammabili/esplosive;Superfici scivolose;Transito di auto e mezzi",so:"Cancerogeni;Infiammabili",pre:"Messa a terra attrezzature;Parafiamma agli scarichi;Utilizzo attrezzatura antiscintilla",tec:"Attrezzature anti-scintille;Altro: estintori del mezzo",op:"Collegare cavi e terre",n:"Mezzo a motore spento e frenato; collegare la messa a terra prima delle manichette; presidiare il carico/scarico."},
+{t:"Lavoro a caldo",k:/sald|fiamma|ossitagl|molatur|smeriglia|mola a|taglio a caldo/,att:"Saldatrice elettrica o Fiamma ossiacetilenica o Mola a disco (scegliere)",per:"Produzione inneschi;Proiezione schegge/frammenti;Abbagli da saldatura (se si salda)",pre:"Schermi protettivi antiscintilla;Sistemi anticendio portatili addizionali;Rimozione sostanze infiammabili;Sigillatura fogne/Chiusini",fr:"Inizio lavori;Continua",ril:"Esplosività nell'area",dpiB:"",dpi:"rg",tec:"Mezzi di estinzione aggiuntivi",op:"Delimitazione area di lavoro;Presidio / Assistenza continua",all:"Modulo controlli ambientali;Checklist mola (se si usa la mola)",n:"Verificare assenza di infiammabili prima di iniziare; sorvegliare l’area anche a fine lavoro."},
+{t:"Spazio confinato",k:/\bbop\b|confinat|serbatoi|cisterna interrata|pozzett|vasca|tank|tk-/,per:"Rischi legati all'ambiente di lavoro",ra:"Ambienti sospetti di inquinamento o confinati",ms:"Serbatoio/pozzetto",con:"Bonifica;Drenaggio;Intercettazione - chiusura valvole;Inserimento dischi ciechi;Ventilazione (naturale o forzata)",fr:"Inizio lavori;Ad ogni rinnovo;Continua",ril:"Contenuto ossigeno;Esplosività nell'interno;Presenza idrogeno solforato",pre:"Assistenza continua/sorvegliante dello spazio;Riunione HSE di coordinamento",dpi:"ac h2 rg ar",op:"Aerazione;Presidio / Assistenza continua;Fune di trattenuta;Riunione HSE squadra",all:"Procedura per ingresso in spazio;Allegati C, E, H, K, M, O spazi confinati;Modulo controlli ambientali;Verbale riunione preliminare",n:"Ingresso solo dopo bonifica e misure conformi, con sorvegliante esterno e piano di recupero."},
+{t:"Lavoro in quota",k:/quota|tetto|copertura|scala\b|ponteggio|trabattello|piattaforma|\bple\b/,att:"Ponteggio/trabattello o Piattaforma aerea (scegliere)",per:"Caduta dall'alto;Caduta oggetti",ra:"Caduta dall’alto",pre:"Ponteggi o Scale o Parapetti (secondo il mezzo)",dpi:"ac",op:"Delimitazione area di lavoro;Interdizione del passaggio",all:"Piano montaggio ponteggio (se usato)",n:"Imbracatura agganciata a punto idoneo; vietato il transito sotto l’area."},
+{t:"Scavo",k:/scav|trincea/,att:"Escavatori e simili;Attrezzi per scavi a mano",per:"Investimento",ra:"Linee/tubazioni interrate;Cavi elettrici interrati;Crollo smottamento",pre:"Localizzazione linee/condotte/cavi;Delimitazione area di lavoro;Segnaletica di sicurezza",tec:"Armature di sostegno;Barriere protettive/parapetti",all:"Planimetria scavi",n:"Localizzare i sottoservizi prima di scavare; vicino ai servizi procedere a mano."},
+{t:"Elettrico",k:/elettric[io]\b|quadro|cabina|cavi|motore elettrico/,att:"Attrezzi elettrici portatili",per:"Parti in tensione",ra:"Cavi e quadri in tensione",ms:"Apparecchiatura",con:"De-energizzazione",dpi:"de",all:"Permesso elettrico",n:"Sezionare, bloccare, verificare l’assenza di tensione prima di intervenire."},
+{t:"Sollevamento",k:/\bbop\b|sollev|autogr|\bgru\b|paranco|carico sospeso/,att:"Autogru/sollevatore",per:"Caduta oggetti;Investimento",ra:"Carichi sospesi;Movimentazione materiali con macchine operatrici",pre:"Obbligo presenza segnalatore;Delimitazione area di lavoro",op:"Interdizione del passaggio",n:"Verificare mezzo e accessori; nessuno sotto il carico."},
+{t:"Meccanico su linee",k:/flang|valvol|pompa|tubazion|scambiator|linea\b/,att:"Comuni attrezzi d'uso;Utensili manuali",per:"Possibili sversamenti;Proiezione schegge/frammenti",ms:"Linea;Apparecchiatura",con:"Intercettazione - chiusura valvole;Depressurizzazione;Drenaggio;Bonifica",all:"Schema ciecatura (se si cieca)",n:"Verificare depressurizzazione e drenaggio prima di aprire."}];
+const agibile=t=>/ponteggi.{0,40}(agibil|collaudat)/.test(t)&&!/non (è |e' |e )?(ancora |più )?(agibil|collaudat)|tetto|copertura|sbalzo|senza parapett/.test(t);
+const $=i=>document.getElementById(i);
+$("go").onclick=()=>{
+window.V=null;
+const t=$("d").value.toLowerCase(),o=$("out"),m=R.filter(r=>r.k.test(t));
+const A={"Lavoro a caldo":"Lavori a Caldo","Elettrico":"Lavori Elettrici","Lavoro in quota":"Lavori in quota","Scavo":"Scavi","Sollevamento":"Sollevamenti","Spazio confinato":"Spazi Confinati"};
+const ail=["Generale",...m.map(r=>A[r.t]).filter(Boolean)];
+if(/radiograf|gammagraf/.test(t))ail.push("Controlli Radiografici");
+if(/\bbop\b/.test(t))ail.push("Lavori in quota (solo se si lavora in altezza)");
+const ailH='<h2>AIL necessarie</h2>'+ail.map(x=>'<label><input type="checkbox"><span>Ail '+x+'</span></label>').join("");
+if(!m.length){o.innerHTML=ailH+'<p class="w">Attività non riconosciuta. Usa parole come autobotte, saldatura, serbatoio, quota, scavo, quadro elettrico, autogru, valvola.</p>';return}
+const v={},add=(k,x)=>{v[k]=v[k]||new Set();v[k].add(x)};
+const dpi=new Set("sc el gu in oc".split(" "));
+m.forEach(r=>{Object.keys(S).forEach(k=>r[k]&&r[k].split(";").forEach(x=>add(k,x)));(r.dpi||"").split(" ").filter(Boolean).forEach(x=>dpi.add(x))});
+const ag=agibile(t);
+if(ag){dpi.delete("ac");["att","pre"].forEach(k=>v[k]&&v[k].forEach(x=>/Ponteggi/.test(x)&&v[k].delete(x)));add("pre","Ponteggi");add("tec","Ponteggio")}
+add("per","Rischi legati all'ambiente di lavoro");
+if(/delimit|palett|catenell/.test(t)||(v.op&&v.op.has("Delimitazione area di lavoro"))){v.pre&&v.pre.delete("Delimitazione area di lavoro");add("pre","Delimitazione/schermatura area di lavoro con (scrivere: paletti e catenelle)");add("op","Delimitazione area di lavoro")}
+dpi.forEach(x=>{add("dpiB",D[x][0]);add("dpiC",D[x][1])});
+window.V=v;
+const z=$("z").value;if(z&&z!="Nessuna")add("ar",z);
+const w=[];
+if(!z)w.push("Zona classificata da verificare sulla planimetria del sito.");
+if(/sald|fiamma|molatur|taglio a caldo/.test(t)&&(z&&z!="Nessuna"||/autobott/.test(t)))w.push("Lavoro a caldo in area classificata o vicino ad autobotte: fermarsi e farlo valutare dall’autorizzante.");
+let note=m.map(r=>r.n).join(" ");
+if(ag)note=note.replace("Imbracatura agganciata a punto idoneo;","Ponteggio agibile, lavorare all’interno dei parapetti senza sporgersi;");
+if(v.pre&&[...v.pre].some(x=>/schermatura/.test(x)))note+=" Delimitare l’area con paletti e catenelle.";
+o.innerHTML=ailH+"<p>Riconosciuto: "+m.map(r=>r.t).join(", ")+". Spunta le voci man mano che le inserisci.</p>"+w.map(x=>'<p class="w">'+x+"</p>").join("")+Object.keys(S).filter(k=>v[k]).map(k=>"<h3>"+S[k]+"</h3>"+[...v[k]].map(x=>'<label><input type="checkbox"><span>'+x+"</span></label>").join("")).join("")+'<h2>Note</h2><textarea id="n"></textarea><p id="c"></p><button id="cp">Copia note</button><p class="w">Suggerimento automatico: preposto e autorizzante devono verificarlo sul posto e con DSS e procedure.</p>';
+const n=$("n"),c=()=>$("c").textContent=n.value.length+" / 600 caratteri";
+n.value=note;n.oninput=c;c();
+$("cp").onclick=()=>{n.select();document.execCommand("copy");$("cp").textContent="Note copiate"};
+};
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const nz=s=>s.replace(/\(.*?\)/g,"").normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g,"");
+const H=[[/QUADRO C1/,"att"],[/^PERICOLI E RISCHI SPECIFICI/,"per"],[/^UTILIZZO SOSTANZE/,"sp"],[/QUADRO B/,"ra"],[/^SOSTANZE PRESENTI/,"so"],[/^AREA CLASSIFICATA/,"ar"],[/^COSA METTERE/,"ms"],[/^DA METTERE IN SICUREZZA/,"con"],[/^PRESCRIZIONI CONTROLLI/,"fr"],[/^PRESCRIZIONI PRELIMINARI/,"pre"],[/QUADRO C\s*[–-]/,"dpiC"],[/^MISURE TECNICHE/,"tec"],[/QUADRO D/,"all"]];
+/* cerca la casella a sinistra dell'etichetta e controlla se dentro c'è il segno */
+function box(px,W,Hh,x,y,k){
+const dk=(i,j)=>i>=0&&j>=0&&i<W&&j<Hh&&px[(j*W+i)*4]<140;
+const L=[];
+for(let i=Math.round(x-2*k);i>x-22*k;i--){let run=0;
+for(let j=Math.round(y-11*k);j<y+11*k;j++){run=dk(i,j)?run+1:0;
+if(run>=6*k){let a=j;while(dk(i,a-1))a--;let b=j;while(dk(i,b+1))b++;if(b-a<13*k)L.push({i,a,b});break}}}
+if(L.length<2)return null;
+const r=L[0],l=L[L.length-1],w=r.i-l.i,m=Math.round(w*.22);
+if(w<5*k||w>14*k)return null;
+let n=0,t=0;
+for(let i=l.i+m;i<=r.i-m;i++)for(let j=r.a+m;j<=r.b-m;j++){t++;if(dk(i,j))n++}
+return{key:Math.round(l.i/(4*k))+"_"+Math.round(r.a/(4*k)),on:n/t>.07};
+}
+$("f").onchange=async e=>{
+const o=$("ver");o.innerHTML="<p>Lettura in corso…</p>";
+try{
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const doc=await pdfjsLib.getDocument({data:await e.target.files[0].arrayBuffer(),isEvalSupported:false}).promise;
+let sec="",q="",desc="",found=0;const C={};
+for(let p=1;p<=doc.numPages;p++){
+const pg=await doc.getPage(p),vp=pg.getViewport({scale:3}),c=document.createElement("canvas");
+c.width=vp.width;c.height=vp.height;const g=c.getContext("2d",{willReadFrequently:true});
+await pg.render({canvasContext:g,viewport:vp}).promise;
+const px=g.getImageData(0,0,c.width,c.height).data;
+const it=(await pg.getTextContent()).items.filter(i=>i.str.trim()).map(i=>{const[x,y]=vp.convertToViewportPoint(i.transform[4],i.transform[5]);return{s:i.str.trim(),x,y:y-9}}).sort((a,b)=>a.y-b.y||a.x-b.x);
+const lab=it.find(i=>/Dettagli esecutivi/i.test(i.s));
+if(lab&&!desc)desc=it.filter(i=>i!==lab&&i.x>lab.x+100&&Math.abs(i.y-lab.y)<40).map(i=>i.s).join(" ");
+const seen={};
+for(const t of it){
+const h=H.find(h=>h[0].test(t.s));
+if(h){sec=h[1];if(/QUADRO/.test(t.s))q=sec;continue}
+if(/^UTILIZZO MEZZI PROTETTIVI/.test(t.s)){sec=q=="dpiC"?"dpiC":"dpiB";continue}
+const b=box(px,c.width,c.height,t.x,t.y,3);if(!b)continue;found++;
+if(seen[b.key]){seen[b.key].s+=" "+t.s;continue}
+let k=sec;
+if(k=="tec"&&t.x>c.width/2)k="op";
+if(k=="fr"&&t.x>c.width/2)k="ril";
+seen[b.key]={s:t.s};if(b.on)(C[k]=C[k]||[]).push(seen[b.key]);
+}}
+if(!found){o.innerHTML='<p class="w">Nessuna casella riconosciuta. Serve il PDF originale del permesso, non una scansione o una foto.</p>';return}
+const has=(k,n)=>(C[k]||[]).some(x=>nz(x.s).startsWith(nz(n))),w=[];
+Object.values(D).forEach(([b,c])=>{if(has("dpiB",b)&&!has("dpiC",c))w.push(b+": richiesto nel Quadro B ma non spuntato nel Quadro C.");if(has("dpiC",c)&&!has("dpiB",b))w.push(c+": spuntato nel Quadro C ma non richiesto nel Quadro B.")});
+if(!agibile($("d").value.toLowerCase()+" "+desc.toLowerCase())&&has("per","Caduta dall'alto")&&!(has("dpiB",D.ac[0])&&has("dpiC",D.ac[1])))w.push("Caduta dall’alto indicata: anticaduta mancante nel Quadro B o C.");
+if(C.con&&!C.ms)w.push("Indicato come mettere in sicurezza, ma non cosa mettere in sicurezza.");
+if(C.ms&&!C.con)w.push("Indicato cosa mettere in sicurezza, ma non come.");
+if(desc)$("d").value=desc;
+if(C.ar)$("z").value=C.ar[0].s;
+$("go").click();
+if(window.V)Object.keys(window.V).forEach(k=>window.V[k].forEach(n=>{if(!has(k,n))w.push("Da valutare, "+S[k]+": "+n)}));
+else w.push("Attività non riconosciuta: scrivila sopra e ricarica il PDF.");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+o.innerHTML="<h3>Punti da controllare</h3>"+(w.length?w.map(x=>'<p class="w">'+esc(x)+"</p>").join(""):"<p>Nessuna differenza rilevata dalle regole. Non significa che il permesso sia corretto.</p>")+"<h3>Flag letti dal PDF (confrontali con l’originale)</h3>"+Object.keys(C).map(k=>"<p><b>"+(S[k]||"Altro")+":</b> "+C[k].map(x=>esc(x.s)).join("; ")+"</p>").join("");
+}catch(err){o.innerHTML='<p class="w">Non riesco a leggere il PDF. Controlla la connessione internet e che il file non sia protetto.</p>'}
+e.target.value="";
+};
+</script></body></html>
