@@ -17,7 +17,7 @@ input:checked+span{text-decoration:line-through;opacity:.55}
 .w{background:var(--ok);color:#16222f;padding:10px;border-radius:4px;margin:8px 0}
 </style></head><body><main>
 <h1>Assistente Permesso di Lavoro</h1>
-<textarea id="d" placeholder="Descrivi la lavorazione, il luogo di lavoro e possibili attrezzature utilizzate. es:molatura di una tubazione, su un ponteggio agibile ...."></textarea>
+<textarea id="d" placeholder="Es. Carico autobotte in baia di carico, rifiuti liquidi CER 161002"></textarea>
 <p>Zona classificata: <select id="z"><option value="">da verificare</option><option>Nessuna</option><option>Zona 0</option><option>Zona 1</option><option>Zona 2</option></select></p>
 <button id="go">Trova i flag</button>
 <div id="out" aria-live="polite"></div>
@@ -44,11 +44,13 @@ const $=i=>document.getElementById(i);
 $("go").onclick=()=>{
 window.V=null;
 const t=$("d").value.toLowerCase(),o=$("out"),m=R.filter(r=>r.k.test(t));
+if(m.some(r=>r.t=="Scavo")&&!/ponteggi|trabattello|piattaforma aerea|tetto|lavor\w* in quota/.test(t)){const i=m.findIndex(r=>r.t=="Lavoro in quota");if(i>=0)m.splice(i,1)}
 const A={"Lavoro a caldo":"Lavori a Caldo","Elettrico":"Lavori Elettrici","Lavoro in quota":"Lavori in quota","Scavo":"Scavi","Sollevamento":"Sollevamenti","Spazio confinato":"Spazi Confinati"};
-const ail=["Generale",...m.map(r=>A[r.t]).filter(Boolean)];
-if(/radiograf|gammagraf/.test(t))ail.push("Controlli Radiografici");
-if(/\bbop\b/.test(t))ail.push("Lavori in quota (solo se si lavora in altezza)");
-const ailH='<h2>AIL necessarie</h2>'+ail.map(x=>'<label><input type="checkbox"><span>Ail '+x+'</span></label>').join("");
+const P=["Spazi Confinati","Controlli Radiografici","Lavori in quota","Lavori a Caldo","Sollevamenti","Scavi","Lavori Elettrici"];
+const cand=m.map(r=>A[r.t]);
+if(/radiograf|gammagraf/.test(t))cand.push("Controlli Radiografici");
+const ail=P.find(x=>cand.includes(x))||"Generale";
+const ailH='<h2>AIL da usare</h2><label><input type="checkbox"><span>Ail '+ail+'</span></label>';
 if(!m.length){o.innerHTML=ailH+'<p class="w">Attività non riconosciuta. Usa parole come autobotte, saldatura, serbatoio, quota, scavo, quadro elettrico, autogru, valvola.</p>';return}
 const v={},add=(k,x)=>{v[k]=v[k]||new Set();v[k].add(x)};
 const dpi=new Set("sc el gu in oc".split(" "));
@@ -61,6 +63,7 @@ dpi.forEach(x=>{add("dpiB",D[x][0]);add("dpiC",D[x][1])});
 window.V=v;
 const z=$("z").value;if(z&&z!="Nessuna")add("ar",z);
 const w=[];
+if(m.some(r=>r.t=="Lavoro a caldo")&&((z&&z!="Nessuna")||/atex|atez|zona [012]/.test(t)))w.push("Lavoro a caldo in zona ATEX: serve il Modulo controlli ambientali.");
 if(!z)w.push("Zona classificata da verificare sulla planimetria del sito.");
 if(/sald|fiamma|molatur|taglio a caldo/.test(t)&&(z&&z!="Nessuna"||/autobott/.test(t)))w.push("Lavoro a caldo in area classificata o vicino ad autobotte: fermarsi e farlo valutare dall’autorizzante.");
 let note=m.map(r=>r.n).join(" ");
@@ -113,6 +116,7 @@ if(seen[b.key]){seen[b.key].s+=" "+t.s;continue}
 let k=sec;
 if(k=="tec"&&t.x>c.width/2)k="op";
 if(k=="fr"&&t.x>c.width/2)k="ril";
+if(!k)continue;
 seen[b.key]={s:t.s};if(b.on)(C[k]=C[k]||[]).push(seen[b.key]);
 }}
 if(!found){o.innerHTML='<p class="w">Nessuna casella riconosciuta. Serve il PDF originale del permesso, non una scansione o una foto.</p>';return}
@@ -127,7 +131,7 @@ $("go").click();
 if(window.V)Object.keys(window.V).forEach(k=>window.V[k].forEach(n=>{if(!has(k,n))w.push("Da valutare, "+S[k]+": "+n)}));
 else w.push("Attività non riconosciuta: scrivila sopra e ricarica il PDF.");
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-o.innerHTML="<h3>Punti da controllare</h3>"+(w.length?w.map(x=>'<p class="w">'+esc(x)+"</p>").join(""):"<p>Nessuna differenza rilevata dalle regole. Non significa che il permesso sia corretto.</p>")+"<h3>Flag letti dal PDF (confrontali con l’originale)</h3>"+Object.keys(C).map(k=>"<p><b>"+(S[k]||"Altro")+":</b> "+C[k].map(x=>esc(x.s)).join("; ")+"</p>").join("");
+o.innerHTML="<p><b>Descrizione usata:</b> "+esc($("d").value)+"</p><h3>Punti da controllare (“Da valutare” = non spuntato nel PdL)</h3>"+(w.length?w.map(x=>'<p class="w">'+esc(x)+"</p>").join(""):"<p>Nessuna differenza rilevata dalle regole. Non significa che il permesso sia corretto.</p>")+"<h3>Già spuntati nel PdL (letti dal PDF)</h3>"+Object.keys(C).map(k=>"<p><b>"+(S[k]||"Altro")+":</b> "+C[k].map(x=>esc(x.s)).join("; ")+"</p>").join("");
 }catch(err){o.innerHTML='<p class="w">Non riesco a leggere il PDF. Controlla la connessione internet e che il file non sia protetto.</p>'}
 e.target.value="";
 };
