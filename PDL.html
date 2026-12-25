@@ -17,7 +17,7 @@ input:checked+span{text-decoration:line-through;opacity:.55}
 .w{background:var(--ok);color:#16222f;padding:10px;border-radius:4px;margin:8px 0}
 </style></head><body><main>
 <h1>Assistente Permesso di Lavoro</h1>
-<textarea id="d" placeholder="Es. Carico autobotte in baia di carico, rifiuti liquidi CER 161002"></textarea>
+<textarea id="d" placeholder="Descrivi la lavorazione: più dettagli metti e più sarò accurato. Es. molatura tubazione su pipe rack con uso di ponteggio agibile…"></textarea>
 <p>Zona classificata: <select id="z"><option value="">da verificare</option><option>Nessuna</option><option>Zona 0</option><option>Zona 1</option><option>Zona 2</option></select></p>
 <button id="go">Trova i flag</button>
 <div id="out" aria-live="polite"></div>
@@ -33,36 +33,71 @@ const D={sc:["Calzature di sicurezza","Calzature di sicurezza"],el:["Elmetto","E
 const R=[
 {t:"Autobotte",k:/autobott|autocistern/,dpi:"ac md",att:"Utensili manuali",per:"Caduta dall'alto;Caduta oggetti;Produzione inneschi;Altro: vapori, schizzi, collisioni",ra:"Apparati elettrici in tensione;Apparecchiature in marcia;Gas/vapori/sostanze pericolose;Impianti in marcia;Presenza di attrezzature con sostanze infiammabili/esplosive;Superfici scivolose;Transito di auto e mezzi",so:"Cancerogeni;Infiammabili",pre:"Messa a terra attrezzature;Parafiamma agli scarichi;Utilizzo attrezzatura antiscintilla",tec:"Attrezzature anti-scintille;Altro: estintori del mezzo",op:"Collegare cavi e terre",n:"Mezzo a motore spento e frenato; collegare la messa a terra prima delle manichette; presidiare il carico/scarico."},
 {t:"Lavoro a caldo",k:/sald|fiamma|ossitagl|molatur|smeriglia|mola a|taglio a caldo/,att:"Saldatrice elettrica o Fiamma ossiacetilenica o Mola a disco (scegliere)",per:"Produzione inneschi;Proiezione schegge/frammenti;Abbagli da saldatura (se si salda)",pre:"Schermi protettivi antiscintilla;Sistemi anticendio portatili addizionali;Rimozione sostanze infiammabili;Sigillatura fogne/Chiusini",fr:"Inizio lavori;Continua",ril:"Esplosività nell'area",dpiB:"",dpi:"rg",tec:"Mezzi di estinzione aggiuntivi",op:"Delimitazione area di lavoro;Presidio / Assistenza continua",all:"Modulo controlli ambientali;Checklist mola (se si usa la mola)",n:"Verificare assenza di infiammabili prima di iniziare; sorvegliare l’area anche a fine lavoro."},
-{t:"Spazio confinato",k:/\bbop\b|confinat|serbatoi|cisterna interrata|pozzett|vasca|tank|tk-/,per:"Rischi legati all'ambiente di lavoro",ra:"Ambienti sospetti di inquinamento o confinati",ms:"Serbatoio/pozzetto",con:"Bonifica;Drenaggio;Intercettazione - chiusura valvole;Inserimento dischi ciechi;Ventilazione (naturale o forzata)",fr:"Inizio lavori;Ad ogni rinnovo;Continua",ril:"Contenuto ossigeno;Esplosività nell'interno;Presenza idrogeno solforato",pre:"Assistenza continua/sorvegliante dello spazio;Riunione HSE di coordinamento",dpi:"ac h2 rg ar",op:"Aerazione;Presidio / Assistenza continua;Fune di trattenuta;Riunione HSE squadra",all:"Procedura per ingresso in spazio;Allegati C, E, H, K, M, O spazi confinati;Modulo controlli ambientali;Verbale riunione preliminare",n:"Ingresso solo dopo bonifica e misure conformi, con sorvegliante esterno e piano di recupero."},
+{t:"Spazio confinato",k:/\bbop\b|confinat|serbatoi|cisterna interrata|pozzett|vasca|tank|tk-|ingress\w*.{0,20}(drum|vessel|forno)|(drum|vessel|forno).{0,20}ingress/,per:"Rischi legati all'ambiente di lavoro",ra:"Ambienti sospetti di inquinamento o confinati",ms:"Serbatoio/pozzetto",con:"Bonifica;Drenaggio;Intercettazione - chiusura valvole;Inserimento dischi ciechi;Ventilazione (naturale o forzata)",fr:"Inizio lavori;Ad ogni rinnovo;Continua",ril:"Contenuto ossigeno;Esplosività nell'interno;Presenza idrogeno solforato",pre:"Assistenza continua/sorvegliante dello spazio;Riunione HSE di coordinamento",dpi:"ac h2 rg ar",op:"Aerazione;Presidio / Assistenza continua;Fune di trattenuta;Riunione HSE squadra",all:"Procedura per ingresso in spazio;Allegati C, E, H, K, M, O spazi confinati;Modulo controlli ambientali;Verbale riunione preliminare",n:"Ingresso solo dopo bonifica e misure conformi, con sorvegliante esterno e piano di recupero."},
 {t:"Lavoro in quota",k:/quota|tetto|copertura|scala\b|ponteggio|trabattello|piattaforma|\bple\b/,att:"Ponteggio/trabattello o Piattaforma aerea (scegliere)",per:"Caduta dall'alto;Caduta oggetti",ra:"Caduta dall’alto",pre:"Ponteggi o Scale o Parapetti (secondo il mezzo)",dpi:"ac",op:"Delimitazione area di lavoro;Interdizione del passaggio",all:"Piano montaggio ponteggio (se usato)",n:"Imbracatura agganciata a punto idoneo; vietato il transito sotto l’area."},
 {t:"Scavo",k:/scav|trincea/,att:"Escavatori e simili;Attrezzi per scavi a mano",per:"Investimento",ra:"Linee/tubazioni interrate;Cavi elettrici interrati;Crollo smottamento",pre:"Localizzazione linee/condotte/cavi;Delimitazione area di lavoro;Segnaletica di sicurezza",tec:"Armature di sostegno;Barriere protettive/parapetti",all:"Planimetria scavi",n:"Localizzare i sottoservizi prima di scavare; vicino ai servizi procedere a mano."},
-{t:"Elettrico",k:/elettric[io]\b|quadro|cabina|cavi|motore elettrico/,att:"Attrezzi elettrici portatili",per:"Parti in tensione",ra:"Cavi e quadri in tensione",ms:"Apparecchiatura",con:"De-energizzazione",dpi:"de",all:"Permesso elettrico",n:"Sezionare, bloccare, verificare l’assenza di tensione prima di intervenire."},
-{t:"Sollevamento",k:/\bbop\b|sollev|autogr|\bgru\b|paranco|carico sospeso/,att:"Autogru/sollevatore",per:"Caduta oggetti;Investimento",ra:"Carichi sospesi;Movimentazione materiali con macchine operatrici",pre:"Obbligo presenza segnalatore;Delimitazione area di lavoro",op:"Interdizione del passaggio",n:"Verificare mezzo e accessori; nessuno sotto il carico."},
-{t:"Meccanico su linee",k:/flang|valvol|pompa|tubazion|scambiator|linea\b/,att:"Comuni attrezzi d'uso;Utensili manuali",per:"Possibili sversamenti;Proiezione schegge/frammenti",ms:"Linea;Apparecchiatura",con:"Intercettazione - chiusura valvole;Depressurizzazione;Drenaggio;Bonifica",all:"Schema ciecatura (se si cieca)",n:"Verificare depressurizzazione e drenaggio prima di aprire."}];
+{t:"Elettrico",k:/elettric[aio]\b|cablaggio|senso di marcia|quadro|cabina\b|cavi|motore elettrico/,att:"Attrezzi elettrici portatili",per:"Parti in tensione",ra:"Cavi e quadri in tensione",ms:"Apparecchiatura",con:"De-energizzazione",dpi:"de",all:"Permesso elettrico",n:"Sezionare, bloccare, verificare l’assenza di tensione prima di intervenire."},
+{t:"Sollevamento",k:/\bbop\b|container|bundle|sollev|autogr|\bgru\b|paranco|carico sospeso/,att:"Autogru/sollevatore",per:"Caduta oggetti;Investimento",ra:"Carichi sospesi;Movimentazione materiali con macchine operatrici",pre:"Obbligo presenza segnalatore;Delimitazione area di lavoro",op:"Interdizione del passaggio",n:"Verificare mezzo e accessori; nessuno sotto il carico."},
+{t:"Meccanico su linee",k:/\b(psv|bdv)\b|flang|valvol|pompa|tubazion|scambiator|linea\b/,att:"Comuni attrezzi d'uso;Utensili manuali",per:"Possibili sversamenti;Proiezione schegge/frammenti",ms:"Linea;Apparecchiatura",con:"Intercettazione - chiusura valvole;Depressurizzazione;Drenaggio;Bonifica",all:"Schema ciecatura (se si cieca)",n:"Verificare depressurizzazione e drenaggio prima di aprire."},
+{t:"Montaggi meccanici",k:/montagg|smontagg|(lavori|interventi|attivit\S*) meccanic|officina|supporti|passerell|coperchi|stacchi|filettat|carpenter|serragg|manutenzion/,att:"Utensili manuali;Comuni attrezzi d'uso",per:"Caduta oggetti;Proiezione schegge/frammenti",op:"Delimitazione area di lavoro",n:"Verificare attrezzi efficienti; attenzione a schiacciamenti e movimentazione dei pezzi."},
+{t:"Verniciatura",k:/vernic|pittur|touch.?up|ritocc/,att:"Utensili manuali",per:"Utilizzo sostanze pericolose;Possibili sversamenti",sp:"Infiammabili;Nocive;Irritanti",dpi:"md tu",op:"Aerazione;Disponibilità schede di sicurezza;Delimitazione area di lavoro",n:"Verificare la SDS dei prodotti; aerare il locale e vietare fiamme e inneschi."},
+{t:"Sabbiatura",k:/sabbiat/,att:"Sabbiatrice;Motocompressore",per:"Produzione polvere;Proiezione schegge/frammenti;Rumore elevato",dpi:"cu md",op:"Delimitazione area di lavoro",n:"Proteggere vie respiratorie e delimitare l'area."},
+{t:"Pulizia e lavaggio",k:/puliz|lavaggi|idrolavag/,att:"Pompa alta pressione",per:"Pavimentazione scivolosa;Possibili sversamenti",dpi:"tu",op:"Delimitazione area di lavoro;Segnaletica di sicurezza",n:"Segnalare la superficie bagnata e raccogliere i reflui."},
+{t:"Sfalcio",k:/sfalci|decespugl|taglio (erba|verde)|potatur/,att:"Utensili manuali",per:"Proiezione schegge/frammenti;Rumore elevato",dpi:"cu",op:"Delimitazione area di lavoro",n:"Tenere a distanza i non addetti."},
+{t:"Movimentazione materiali",k:/movimentazione (leggera|manuale|materiali)|(carico|scarico)[^,.]*(material|pacco|bombol|container)|ritiro container|bundle|big.?bag|sistemazione magazzin/,att:"Comuni attrezzi d'uso",per:"Caduta oggetti;Investimento",ra:"Transito di auto e mezzi",n:"Movimentare in sicurezza, in due per carichi pesanti o ingombranti; percorsi liberi."},
+{t:"Strumentazione e rilevatori",k:/sensor|pannell\w* pneumatic|ricerca guasto|\bat ?\d{4}|strumental|pressostat|termostat|trasmettitor|rilevatori|miscel\w* esplosiv|analizzator|combustion|strumentaz/,att:"Utensili manuali;Comuni attrezzi d'uso",per:"Parti in tensione",ra:"Apparati elettrici in tensione;Impianti in marcia",con:"Inibizione automatismi",n:"Concordare l'inibizione con la sala controllo e ripristinare a fine lavoro."},
+{t:"Analizzatori",k:/analizzator|combustion/,ra:"Contatto con superfici/materiali caldi/freddi;Gas/vapori/sostanze pericolose",n:"Attenzione a superfici calde e fumi al punto di prelievo."},
+{t:"Sistemi di controllo",k:/cyber|schede di rete|causa.{0,3}effett|punto.?punto|logich|firmware|allarmi|\b(esd|bms|cpu)\b|cyse|modbus|switch|flow computer|automazione|\bmcc|\b(sis|dcs)\b|f ?& ?g|armadi|sistemi di controllo/,att:"Utensili manuali",per:"Parti in tensione;Produzione polvere",ra:"Apparati elettrici in tensione;Cavi e quadri in tensione",n:"Non azionare componenti; concordare con la sala controllo eventuali inibizioni."},
+{t:"Glicole TEG",k:/\bteg\b|glicol/,per:"Possibili sversamenti",op:"Disponibilità schede di sicurezza",n:"Verificare SDS del TEG; se si interviene sulla linea, depressurizzare e drenare."},
+{t:"Prove di collaudo",k:/prove (di )?(collaudo|pressione|tenuta|idraulic)|assistenza.*collaudo|nuova compressione/,att:"Utensili manuali",per:"Proiezione schegge/frammenti;Rumore elevato",ra:"Apparecchiature in marcia;Impianti in marcia;Gas/vapori/sostanze pericolose",dpi:"cu",op:"Delimitazione area di lavoro;Interdizione del passaggio;Riunione HSE squadra",n:"Seguire la procedura di collaudo; solo personale necessario nell'area in prova."},
+{t:"Bombole idrogeno",k:/idrogeno|bombol/,per:"Produzione inneschi;Caduta oggetti",ra:"Gas/vapori/sostanze pericolose",so:"Infiammabili",op:"Delimitazione area di lavoro",n:"Bombole in verticale, assicurate e con cappellotto; niente fiamme o inneschi."},
+{t:"Passo d'uomo",k:/pass[oi] d.uomo/,att:"Comuni attrezzi d'uso",per:"Caduta oggetti;Proiezione schegge/frammenti",op:"Delimitazione area di lavoro",n:"Verificare depressurizzazione e bonifica prima di aprire; vietato l'ingresso, chiudere o sbarrare l'apertura."},
+{t:"Conduzione e supervisione",k:/routinari|supervisione|supporto|sopralluog|coordinamento|conduzione|controllo settimanale|verifiche e controlli su/,ra:"Apparecchiature in marcia;Impianti in marcia;Gas/vapori/sostanze pericolose",dpi:"cu",n:"Coordinarsi con la sala controllo; rispettare percorsi e segnaletica."},
+{t:"Campionamento e analisi",k:/analisi|campionament|emissioni|laboratorio/,per:"Utilizzo sostanze pericolose",ra:"Gas/vapori/sostanze pericolose;Impianti in marcia",dpi:"rg",n:"Verificare la SDS e la procedura di campionamento; attenzione a fluidi caldi o in pressione."},
+{t:"Sostanze corrosive",k:/\bsoda\b|\bacid[oi]\b|corrosiv/,per:"Possibili sversamenti",so:"Corrosive",op:"Disponibilità schede di sicurezza",n:"Prodotto corrosivo: DPI antiacido secondo SDS e doccia/lavaocchi disponibili."},
+{t:"Gruppo elettrogeno",k:/\bge\b|elettrogen/,per:"Parti in tensione",ra:"Apparati elettrici in tensione;Apparecchiature in marcia",dpi:"cu",n:"Attenzione ad avviamento automatico, superfici calde e parti in moto."}];
+const aTerra=t=>/quota\s*(0(?![.,]?\d)|zero)|lavor\w* a terra|a livello (del )?suolo/.test(t)&&!/quota\s*\+?\s*[1-9]/.test(t);
 const agibile=t=>/ponteggi.{0,40}(agibil|collaudat)/.test(t)&&!/non (è |e' |e )?(ancora |più )?(agibil|collaudat)|tetto|copertura|sbalzo|senza parapett/.test(t);
 const $=i=>document.getElementById(i);
 $("go").onclick=()=>{
 window.V=null;
-const t=$("d").value.toLowerCase(),o=$("out"),m=R.filter(r=>r.k.test(t));
+const t=$("d").value.toLowerCase().replace(/arrestator\w* di fiamma/g,"arrestatore").replace(/(sensor\w*|rilevator\w*) (di )?(fumo|fiamma)/g,"rilevatori"),o=$("out"),m=R.filter(r=>r.k.test(t));
 if(m.some(r=>r.t=="Scavo")&&!/ponteggi|trabattello|piattaforma aerea|tetto|lavor\w* in quota/.test(t)){const i=m.findIndex(r=>r.t=="Lavoro in quota");if(i>=0)m.splice(i,1)}
+const ha=n=>m.some(r=>r.t==n),togli=(...n)=>{for(let i=m.length;i--;)if(n.includes(m[i].t))m.splice(i,1)};
+const entra=/ingress|all.interno del (serbatoio|forno|vessel)|dentro|bonifica interna/.test(t);
+const chiuso=(ha("Passo d'uomo")||ha("Movimentazione materiali"))&&!entra&&!/confinat/.test(t)&&ha("Spazio confinato");
+if(chiuso)togli("Spazio confinato","Meccanico su linee");
+if(ha("Scavo")||/ispezione|senso di marcia/.test(t))togli("Meccanico su linee");
+if(/ritiro container/.test(t))togli("Montaggi meccanici");
+if(ha("Sistemi di controllo"))togli("Elettrico","Pulizia e lavaggio","Glicole TEG");
 const A={"Lavoro a caldo":"Lavori a Caldo","Elettrico":"Lavori Elettrici","Lavoro in quota":"Lavori in quota","Scavo":"Scavi","Sollevamento":"Sollevamenti","Spazio confinato":"Spazi Confinati"};
-const P=["Spazi Confinati","Controlli Radiografici","Lavori in quota","Lavori a Caldo","Sollevamenti","Scavi","Lavori Elettrici"];
+const P=["Spazi Confinati","Lavori in quota","Lavori a Caldo","Controlli Radiografici","Sollevamenti","Scavi","Lavori Elettrici"];
 const cand=m.map(r=>A[r.t]);
 if(/radiograf|gammagraf/.test(t))cand.push("Controlli Radiografici");
+if(ha("Sistemi di controllo")&&/armadi/.test(t))cand.push("Lavori Elettrici");
 const ail=P.find(x=>cand.includes(x))||"Generale";
 const ailH='<h2>AIL da usare</h2><label><input type="checkbox"><span>Ail '+ail+'</span></label>';
-if(!m.length){o.innerHTML=ailH+'<p class="w">Attività non riconosciuta. Usa parole come autobotte, saldatura, serbatoio, quota, scavo, quadro elettrico, autogru, valvola.</p>';return}
+const generica=!m.length;
+if(generica)m.push({t:"attività generica",att:"Utensili manuali",op:"Delimitazione area di lavoro",n:"Informare la squadra sui rischi dell'area prima di iniziare."});
 const v={},add=(k,x)=>{v[k]=v[k]||new Set();v[k].add(x)};
 const dpi=new Set("sc el gu in oc".split(" "));
 m.forEach(r=>{Object.keys(S).forEach(k=>r[k]&&r[k].split(";").forEach(x=>add(k,x)));(r.dpi||"").split(" ").filter(Boolean).forEach(x=>dpi.add(x))});
-const ag=agibile(t);
+const terra=aTerra(t);
+if(terra){const i=m.findIndex(r=>r.t=="Lavoro in quota");if(i>=0)m.splice(i,1)}
+const ag=!terra&&agibile(t);
 if(ag){dpi.delete("ac");["att","pre"].forEach(k=>v[k]&&v[k].forEach(x=>/Ponteggi/.test(x)&&v[k].delete(x)));add("pre","Ponteggi");add("tec","Ponteggio")}
 add("per","Rischi legati all'ambiente di lavoro");
+if(terra){dpi.delete("ac");Object.keys(v).forEach(k=>{v[k].forEach(x=>{if(/ponteggi|caduta dall|piattaforma|trabattello/i.test(x))v[k].delete(x)});if(!v[k].size)delete v[k]})}
 if(/delimit|palett|catenell/.test(t)||(v.op&&v.op.has("Delimitazione area di lavoro"))){v.pre&&v.pre.delete("Delimitazione area di lavoro");add("pre","Delimitazione/schermatura area di lavoro con (scrivere: paletti e catenelle)");add("op","Delimitazione area di lavoro")}
 dpi.forEach(x=>{add("dpiB",D[x][0]);add("dpiC",D[x][1])});
 window.V=v;
 const z=$("z").value;if(z&&z!="Nessuna")add("ar",z);
 const w=[];
+if(/drum|vessel/.test(t)&&!entra)w.push("Valutato senza ingresso nel recipiente. Se si entra, scrivi “ingresso”.");
+if(chiuso||(ha("Passo d'uomo")&&!entra))w.push("Valutato senza ingresso. Se qualcuno entra, anche solo con la testa, scrivi “ingresso” perché diventa spazio confinato.");
+if(ha("Movimentazione materiali")&&!ha("Sollevamento"))w.push("Se usi gru, muletto o altri mezzi di sollevamento, scrivilo.");
+if(/passerell|sensor|rilevatori/.test(t))w.push("Se si lavora in altezza, scrivi la quota o il mezzo (scala, ponteggio, piattaforma).");
+if(generica)w.push("Lavorazione non presente nelle regole: questi sono solo i flag di base. Aggiungi dettagli o fammi inserire la regola.");
 if(m.some(r=>r.t=="Lavoro a caldo")&&((z&&z!="Nessuna")||/atex|atez|zona [012]/.test(t)))w.push("Lavoro a caldo in zona ATEX: serve il Modulo controlli ambientali.");
 if(!z)w.push("Zona classificata da verificare sulla planimetria del sito.");
 if(/sald|fiamma|molatur|taglio a caldo/.test(t)&&(z&&z!="Nessuna"||/autobott/.test(t)))w.push("Lavoro a caldo in area classificata o vicino ad autobotte: fermarsi e farlo valutare dall’autorizzante.");
@@ -120,6 +155,12 @@ if(!k)continue;
 seen[b.key]={s:t.s};if(b.on)(C[k]=C[k]||[]).push(seen[b.key]);
 }}
 if(!found){o.innerHTML='<p class="w">Nessuna casella riconosciuta. Serve il PDF originale del permesso, non una scansione o una foto.</p>';return}
+controlla(C,desc,o);
+}catch(err){o.innerHTML='<p class="w">Non riesco a leggere il PDF. Controlla la connessione internet e che il file non sia protetto.</p>'}
+e.target.value="";
+};
+</script><script>
+function controlla(C,desc,o){
 const has=(k,n)=>(C[k]||[]).some(x=>nz(x.s).startsWith(nz(n))),w=[];
 Object.values(D).forEach(([b,c])=>{if(has("dpiB",b)&&!has("dpiC",c))w.push(b+": richiesto nel Quadro B ma non spuntato nel Quadro C.");if(has("dpiC",c)&&!has("dpiB",b))w.push(c+": spuntato nel Quadro C ma non richiesto nel Quadro B.")});
 if(!agibile($("d").value.toLowerCase()+" "+desc.toLowerCase())&&has("per","Caduta dall'alto")&&!(has("dpiB",D.ac[0])&&has("dpiC",D.ac[1])))w.push("Caduta dall’alto indicata: anticaduta mancante nel Quadro B o C.");
@@ -129,10 +170,8 @@ if(desc)$("d").value=desc;
 if(C.ar)$("z").value=C.ar[0].s;
 $("go").click();
 if(window.V)Object.keys(window.V).forEach(k=>window.V[k].forEach(n=>{if(!has(k,n))w.push("Da valutare, "+S[k]+": "+n)}));
-else w.push("Attività non riconosciuta: scrivila sopra e ricarica il PDF.");
+else w.push("Attività non riconosciuta: scrivila sopra e ripeti il controllo.");
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-o.innerHTML="<p><b>Descrizione usata:</b> "+esc($("d").value)+"</p><h3>Punti da controllare (“Da valutare” = non spuntato nel PdL)</h3>"+(w.length?w.map(x=>'<p class="w">'+esc(x)+"</p>").join(""):"<p>Nessuna differenza rilevata dalle regole. Non significa che il permesso sia corretto.</p>")+"<h3>Già spuntati nel PdL (letti dal PDF)</h3>"+Object.keys(C).map(k=>"<p><b>"+(S[k]||"Altro")+":</b> "+C[k].map(x=>esc(x.s)).join("; ")+"</p>").join("");
-}catch(err){o.innerHTML='<p class="w">Non riesco a leggere il PDF. Controlla la connessione internet e che il file non sia protetto.</p>'}
-e.target.value="";
-};
+o.innerHTML="<p><b>Descrizione usata:</b> "+esc($("d").value)+"</p><h3>Punti da controllare (“Da valutare” = non spuntato nel PdL)</h3>"+(w.length?w.map(x=>'<p class="w">'+esc(x)+"</p>").join(""):"<p>Nessuna differenza rilevata dalle regole. Non significa che il permesso sia corretto.</p>")+"<h3>Voci spuntate nel PdL</h3>"+Object.keys(C).map(k=>"<p><b>"+(S[k]||"Altro")+":</b> "+C[k].map(x=>esc(x.s)).join("; ")+"</p>").join("");
+}
 </script></body></html>
