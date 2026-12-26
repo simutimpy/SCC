@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8">
+<html lang="it"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assistente Permesso di Lavoro</title>
 <style>
@@ -19,6 +19,14 @@ input:checked+span{text-decoration:line-through;opacity:.55}
 <h1>Assistente Permesso di Lavoro</h1>
 <textarea id="d" placeholder="Descrivi la lavorazione: più dettagli metti e più sarò accurato. Es. molatura tubazione su pipe rack con uso di ponteggio agibile…"></textarea>
 <p>Zona classificata: <select id="z"><option value="">da verificare</option><option>Nessuna</option><option>Zona 0</option><option>Zona 1</option><option>Zona 2</option></select></p>
+<p><label style="display:block;background:none;border:0;padding:0">Dove si lavora?<br><select id="lu" style="width:100%"><option value="">Da indicare</option><option value="terra">A terra</option><option value="ag">Ponteggio agibile</option><option value="pre">Ponteggio agibile con prescrizioni</option><option value="ple">Piattaforma / PLE</option><option value="scala">Scala</option><option value="autobotte">Imperiale autobotte / tetto autobotte</option></select></label></p>
+<input id="pr" placeholder="Prescrizioni del ponteggio" style="width:100%;height:auto;padding:10px;box-sizing:border-box;border:1px solid var(--ln);background:var(--card);color:var(--tx)">
+<p><label style="display:block;background:none;border:0;padding:0">Si smontano pezzi?<br><select id="sm" style="width:100%"><option value="">Come da descrizione</option><option value="no">No</option><option value="si">Sì</option></select></label></p>
+<p><label style="display:block;background:none;border:0;padding:0">Linea o apparecchiatura consegnata<br><select id="co" style="width:100%"><option value="">Non pertinente / da descrizione</option><option value="bon">Già bonificata</option><option value="iso">Da intercettare, depressurizzare, drenare</option><option value="bonif">Da bonificare</option></select></label></p>
+<p><label style="display:block;background:none;border:0;padding:0">Si entra in recipiente, pozzetto o scavo confinato?<br><select id="en" style="width:100%"><option value="">Come da descrizione</option><option value="no">No</option><option value="si">Sì</option></select></label></p>
+<p><label style="display:block;background:none;border:0;padding:0">Lavori a caldo?<br><select id="ca" style="width:100%"><option value="">Come da descrizione</option><option value="no">No</option><option value="sald">Saldatura</option><option value="mol">Molatura o taglio</option></select></label></p>
+<p><label style="display:block;background:none;border:0;padding:0">Mezzo di sollevamento?<br><select id="so" style="width:100%"><option value="">Come da descrizione</option><option value="no">No</option><option value="gru">Gru o camion gru</option><option value="par">Paranco</option><option value="mul">Muletto</option></select></label></p>
+<p><label style="display:block;background:none;border:0;padding:0">Parte elettrica o strumentale?<br><select id="el" style="width:100%"><option value="">Come da descrizione</option><option value="no">No</option><option value="sez">Sezionamento</option><option value="ini">Inibizione segnali</option></select></label></p>
 <button id="go">Trova i flag</button>
 <div id="out" aria-live="polite"></div>
 <h2>Verifica un permesso compilato (PDF)</h2>
@@ -59,6 +67,7 @@ const R=[
 const aTerra=t=>/quota\s*(0(?![.,]?\d)|zero)|lavor\w* a terra|a livello (del )?suolo/.test(t)&&!/quota\s*\+?\s*[1-9]/.test(t);
 const agibile=t=>/ponteggi.{0,40}(agibil|collaudat)/.test(t)&&!/non (è |e' |e )?(ancora |più )?(agibil|collaudat)|tetto|copertura|sbalzo|senza parapett/.test(t);
 const $=i=>document.getElementById(i);
+$("d").oninput=()=>["lu","pr","sm","co","en","ca","so","el"].forEach(i=>$(i).value="");
 $("go").onclick=()=>{
 window.V=null;
 const t=$("d").value.toLowerCase().replace(/arrestator\w* di fiamma/g,"arrestatore").replace(/(sensor\w*|rilevator\w*) (di )?(fumo|fiamma)/g,"rilevatori"),o=$("out"),m=R.filter(r=>r.k.test(t));
@@ -70,6 +79,15 @@ if(chiuso)togli("Spazio confinato","Meccanico su linee");
 if(ha("Scavo")||/ispezione|senso di marcia/.test(t))togli("Meccanico su linee");
 if(/ritiro container/.test(t))togli("Montaggi meccanici");
 if(ha("Sistemi di controllo"))togli("Elettrico","Pulizia e lavaggio","Glicole TEG");
+const lu=$("lu").value,co=$("co").value,en=$("en").value,ca=$("ca").value,so=$("so").value,el=$("el").value,sm=$("sm").value;
+const metti=n=>{if(!ha(n))m.push(R.find(r=>r.t==n))};
+if(lu=="terra")togli("Lavoro in quota");else if(lu)metti("Lavoro in quota");
+if(sm=="si")metti("Montaggi meccanici");if(sm=="no")togli("Meccanico su linee");
+if(co=="iso"||co=="bonif")metti("Meccanico su linee");
+if(en=="si")metti("Spazio confinato");if(en=="no")togli("Spazio confinato");
+if(ca=="no")togli("Lavoro a caldo");else if(ca)metti("Lavoro a caldo");
+if(so=="no")togli("Sollevamento");else if(so)metti("Sollevamento");
+if(el=="no")togli("Elettrico");if(el=="sez")metti("Elettrico");
 const A={"Lavoro a caldo":"Lavori a Caldo","Elettrico":"Lavori Elettrici","Lavoro in quota":"Lavori in quota","Scavo":"Scavi","Sollevamento":"Sollevamenti","Spazio confinato":"Spazi Confinati"};
 const P=["Spazi Confinati","Lavori in quota","Lavori a Caldo","Controlli Radiografici","Sollevamenti","Scavi","Lavori Elettrici"];
 const cand=m.map(r=>A[r.t]);
@@ -82,17 +100,30 @@ if(generica)m.push({t:"attività generica",att:"Utensili manuali",op:"Delimitazi
 const v={},add=(k,x)=>{v[k]=v[k]||new Set();v[k].add(x)};
 const dpi=new Set("sc el gu in oc".split(" "));
 m.forEach(r=>{Object.keys(S).forEach(k=>r[k]&&r[k].split(";").forEach(x=>add(k,x)));(r.dpi||"").split(" ").filter(Boolean).forEach(x=>dpi.add(x))});
-const terra=aTerra(t);
+const terra=lu?lu=="terra":aTerra(t);
 if(terra){const i=m.findIndex(r=>r.t=="Lavoro in quota");if(i>=0)m.splice(i,1)}
-const ag=!terra&&agibile(t);
+const pr=$("pr").value.toLowerCase();
+const ag=!terra&&(lu?lu=="ag"||(lu=="pre"&&!!pr&&!/imbrac|cintur|agganc|anticadut|anti-cadut/.test(pr)):agibile(t));
 if(ag){dpi.delete("ac");["att","pre"].forEach(k=>v[k]&&v[k].forEach(x=>/Ponteggi/.test(x)&&v[k].delete(x)));add("pre","Ponteggi");add("tec","Ponteggio")}
 add("per","Rischi legati all'ambiente di lavoro");
 if(terra){dpi.delete("ac");Object.keys(v).forEach(k=>{v[k].forEach(x=>{if(/ponteggi|caduta dall|piattaforma|trabattello/i.test(x))v[k].delete(x)});if(!v[k].size)delete v[k]})}
 if(/delimit|palett|catenell/.test(t)||(v.op&&v.op.has("Delimitazione area di lavoro"))){v.pre&&v.pre.delete("Delimitazione area di lavoro");add("pre","Delimitazione/schermatura area di lavoro con (scrivere: paletti e catenelle)");add("op","Delimitazione area di lavoro")}
 dpi.forEach(x=>{add("dpiB",D[x][0]);add("dpiC",D[x][1])});
+const via=(k,re)=>v[k]&&v[k].forEach(x=>re.test(x)&&v[k].delete(x));
+if(lu=="ple"||lu=="scala"){["att","pre","all"].forEach(k=>via(k,/ponteggi/i));lu=="ple"?add("att","Piattaforma aerea"):add("pre","Scale")}
+if(lu=="pre")add("tec","Ponteggio");
+if(ca=="sald"||ca=="mol"){via("att",/scegliere\)$|^Saldatrice|^Mola/);add("att",ca=="sald"?"Saldatrice elettrica":"Mola a disco");if(ca=="mol")via("per",/Abbagli/)}
+if(so=="par"||so=="mul"){via("att",/Autogru/);add("att",so=="par"?"Carroponte/paranco":"Carrello elevatore")}
+if(co=="bon"||co=="iso")via("con",/^Bonifica/);
+if(el=="ini")add("con","Inibizione automatismi");
+Object.keys(v).forEach(k=>{if(!v[k].size)delete v[k]});
 window.V=v;
 const z=$("z").value;if(z&&z!="Nessuna")add("ar",z);
 const w=[];
+if(!lu)w.push("Non hai indicato dove si lavora: scegli dal menu.");
+if(lu=="autobotte")w.push("Lavoro su imperiale/tetto autobotte: verificare accesso sicuro, protezione contro le cadute e punti di ancoraggio idonei.");
+if(lu=="pre")w.push("Ponteggio con prescrizioni: controlla il cartellino"+(pr?".":" e scrivile. Finché il campo è vuoto lascio l’imbracatura."));
+if(co=="bon")w.push("Consegnata bonificata: verificare il certificato o l’evidenza prima di aprire.");
 if(/drum|vessel/.test(t)&&!entra)w.push("Valutato senza ingresso nel recipiente. Se si entra, scrivi “ingresso”.");
 if(chiuso||(ha("Passo d'uomo")&&!entra))w.push("Valutato senza ingresso. Se qualcuno entra, anche solo con la testa, scrivi “ingresso” perché diventa spazio confinato.");
 if(ha("Movimentazione materiali")&&!ha("Sollevamento"))w.push("Se usi gru, muletto o altri mezzi di sollevamento, scrivilo.");
@@ -102,6 +133,8 @@ if(m.some(r=>r.t=="Lavoro a caldo")&&((z&&z!="Nessuna")||/atex|atez|zona [012]/.
 if(!z)w.push("Zona classificata da verificare sulla planimetria del sito.");
 if(/sald|fiamma|molatur|taglio a caldo/.test(t)&&(z&&z!="Nessuna"||/autobott/.test(t)))w.push("Lavoro a caldo in area classificata o vicino ad autobotte: fermarsi e farlo valutare dall’autorizzante.");
 let note=m.map(r=>r.n).join(" ");
+if(lu=="autobotte")note="Accesso all’imperiale/tetto autobotte: verificare sistema anticaduta, accesso sicuro e immobilizzazione del mezzo. "+note;
+if(lu=="pre"&&pr)note="Ponteggio agibile con prescrizioni: "+$("pr").value+". "+note;
 if(ag)note=note.replace("Imbracatura agganciata a punto idoneo;","Ponteggio agibile, lavorare all’interno dei parapetti senza sporgersi;");
 if(v.pre&&[...v.pre].some(x=>/schermatura/.test(x)))note+=" Delimitare l’area con paletti e catenelle.";
 o.innerHTML=ailH+"<p>Riconosciuto: "+m.map(r=>r.t).join(", ")+". Spunta le voci man mano che le inserisci.</p>"+w.map(x=>'<p class="w">'+x+"</p>").join("")+Object.keys(S).filter(k=>v[k]).map(k=>"<h3>"+S[k]+"</h3>"+[...v[k]].map(x=>'<label><input type="checkbox"><span>'+x+"</span></label>").join("")).join("")+'<h2>Note</h2><textarea id="n"></textarea><p id="c"></p><button id="cp">Copia note</button><p class="w">Suggerimento automatico: preposto e autorizzante devono verificarlo sul posto e con DSS e procedure.</p>';
